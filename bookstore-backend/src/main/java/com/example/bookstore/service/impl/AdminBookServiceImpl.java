@@ -16,6 +16,10 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
+/**
+ * 管理员图书管理服务实现：提供图书的 CRUD 操作。
+ * 删除图书时若被购物车或订单引用（外键约束），则捕获异常并提示不可删除。
+ */
 @Service
 public class AdminBookServiceImpl implements AdminBookService {
     private static final String ROLE_ADMIN = "ADMIN";

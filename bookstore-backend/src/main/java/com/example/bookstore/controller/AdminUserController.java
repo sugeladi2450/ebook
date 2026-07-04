@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 管理员用户管理控制器：分页查看用户列表，禁用或解禁用户账号。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/users")

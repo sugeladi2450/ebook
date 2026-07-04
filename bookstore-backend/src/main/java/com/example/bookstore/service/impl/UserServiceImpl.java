@@ -20,6 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+/**
+ * 用户服务实现：处理注册（校验唯一性、密码一致性）、登录（验证密码和账号状态）、
+ * 个人资料更新和密码修改。密码使用 PBKDF2 哈希存储，修改密码时通过 RSA 解密传输。
+ */
 @Service
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;

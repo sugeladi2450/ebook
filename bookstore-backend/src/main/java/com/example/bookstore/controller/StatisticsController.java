@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
+/**
+ * 个人统计控制器：提供用户个人的购书统计接口（购书种类、总本数、总金额）。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/statistics")

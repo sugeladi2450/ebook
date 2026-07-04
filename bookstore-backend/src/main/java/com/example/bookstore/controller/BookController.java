@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 图书浏览控制器：提供面向所有用户的图书列表和详情查询接口。
+ */
 @RestController
 @RequestMapping("/api/v1")
 public class BookController {

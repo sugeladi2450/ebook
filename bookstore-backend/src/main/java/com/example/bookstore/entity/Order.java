@@ -15,13 +15,20 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 订单实体，映射到 order_tbl 表。
+ * 一个订单关联一个用户、一个收货地址和多个订单明细（OrderItem）。
+ * 通过 CascadeType.ALL 级联保存/删除 OrderItem。
+ */
 @Entity
 @Table(name = "order_tbl")
 public class Order {
+    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 下单用户（N:1，懒加载） */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;

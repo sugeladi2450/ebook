@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 收货地址服务实现：管理用户的收货地址。
+ * 首个地址自动设为默认，删除默认地址后自动将下一个地址设为默认。
+ */
 @Service
 public class ShippingAddressServiceImpl implements ShippingAddressService {
     private final ShippingAddressRepository addressRepository;

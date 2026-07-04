@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 管理员图书管理控制器：提供图书的增删改查接口，仅限管理员操作。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/books")

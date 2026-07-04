@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 购物车控制器：处理购物车商品的查询、添加和移除请求。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/cart")

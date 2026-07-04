@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 图书服务实现：通过 JPA Repository 查询数据库，将实体转换为响应 DTO 返回。
+ */
 @Service
 public class BookServiceImpl implements BookService {
     private final BookRepository bookRepository;

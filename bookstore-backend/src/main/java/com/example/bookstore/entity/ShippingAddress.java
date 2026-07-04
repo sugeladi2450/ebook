@@ -10,13 +10,19 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/**
+ * 收货地址实体，映射到 shipping_address 表。
+ * 每个用户可以拥有多个地址，其中最多一个为默认地址。
+ */
 @Entity
 @Table(name = "shipping_address")
 public class ShippingAddress {
+    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 所属用户（N:1，懒加载） */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;

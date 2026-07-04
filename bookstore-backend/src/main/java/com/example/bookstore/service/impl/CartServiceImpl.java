@@ -15,6 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 购物车服务实现：管理用户购物车中的商品。
+ * 添加商品时若已存在同一本书则累加数量，移除时会校验商品归属。
+ */
 @Service
 public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;

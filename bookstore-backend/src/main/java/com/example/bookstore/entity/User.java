@@ -7,13 +7,19 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * 用户实体，映射到 users 表。
+ * 角色分为 ADMIN（管理员）和 CUSTOMER（顾客），状态分为 ACTIVE（正常）和 DISABLED（禁用）。
+ */
 @Entity
 @Table(name = "users")
 public class User {
+    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 用户名，唯一，不可为空 */
     @Column(nullable = false, unique = true, length = 64)
     private String username;
 

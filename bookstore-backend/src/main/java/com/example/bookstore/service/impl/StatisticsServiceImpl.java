@@ -22,6 +22,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 统计服务实现：基于订单数据聚合计算销售和消费统计。
+ * 图书销量排行按 totalQuantity 降序，用户消费排行按 totalAmount 降序。
+ * 使用 LinkedHashMap 保证聚合过程中的插入顺序，最后统一排序输出。
+ */
 @Service
 public class StatisticsServiceImpl implements StatisticsService {
     private static final String ROLE_ADMIN = "ADMIN";

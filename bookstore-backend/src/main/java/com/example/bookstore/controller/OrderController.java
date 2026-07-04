@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * 订单控制器：处理订单查询、购物车结算和直接购买请求。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/orders")

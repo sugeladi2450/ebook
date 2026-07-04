@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * 管理员统计控制器：提供图书销量排行和用户消费排行的统计接口。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/statistics")

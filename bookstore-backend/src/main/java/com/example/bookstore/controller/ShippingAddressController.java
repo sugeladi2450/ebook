@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 收货地址控制器：管理用户的收货地址，支持增删改查。
+ */
 @RestController
 @RequestMapping("/api/v1/users/{userId}/addresses")
 public class ShippingAddressController {

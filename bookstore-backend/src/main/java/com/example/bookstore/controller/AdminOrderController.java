@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * 管理员订单控制器：查看系统中所有用户的订单，支持时间范围和书名过滤。
+ */
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/orders")

@@ -9,13 +9,19 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/**
+ * 订单明细实体，映射到 order_item 表。
+ * 记录每个订单中每本图书的购买数量和单价。
+ */
 @Entity
 @Table(name = "order_item")
 public class OrderItem {
+    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 所属订单（N:1，懒加载） */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id")
     private Order order;

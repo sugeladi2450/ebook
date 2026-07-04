@@ -4,6 +4,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Web 配置：允许来自 localhost 和局域网地址的跨域请求，
+ * 使前端开发服务器（Vite）能正常调用后端 API。
+ */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
     @Override

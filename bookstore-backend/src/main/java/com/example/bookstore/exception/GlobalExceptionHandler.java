@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * 全局异常处理器：统一将各类业务异常转换为规范的 JSON 错误响应。
+ * 涵盖参数校验、认证授权、资源未找到、业务冲突等场景。
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)

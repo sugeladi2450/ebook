@@ -13,6 +13,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * 管理员用户管理服务实现：分页查看用户列表、禁用/解禁用户账号。
+ * 只能操作普通顾客，不能禁用或解禁其他管理员账号。
+ */
 @Service
 public class AdminUserServiceImpl implements AdminUserService {
     private static final String ROLE_ADMIN = "ADMIN";

@@ -9,13 +9,19 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/**
+ * 购物车实体，映射到 cart_item 表。
+ * 同一用户对同一本书只有一条记录，数量累加。
+ */
 @Entity
 @Table(name = "cart_item")
 public class CartItem {
+    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** 所属用户（N:1，懒加载） */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;

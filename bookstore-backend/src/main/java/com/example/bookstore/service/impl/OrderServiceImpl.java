@@ -28,6 +28,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 订单服务实现：核心交易逻辑。
+ * 购物车结算时在一个事务中完成：库存校验 → 减库存 → 生成订单 → 清空购物车，
+ * 保证库存扣减与订单创建的一致性。支持时间范围和书名的组合查询过滤。
+ */
 @Service
 public class OrderServiceImpl implements OrderService {
     private static final String ROLE_ADMIN = "ADMIN";
