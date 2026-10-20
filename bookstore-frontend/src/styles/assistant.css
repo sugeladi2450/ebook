@@ -1,0 +1,219 @@
+.assistant-page {
+  display: grid;
+  gap: 16px;
+}
+
+.assistant-page__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.assistant-page__icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.24);
+  font-size: 25px;
+}
+
+.assistant-page__title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.assistant-page__subtitle {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.assistant-demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  color: #1e3a8a;
+  background: #eff6ff;
+  font-size: 13px;
+}
+
+.assistant-demo-bar__hint {
+  margin-left: auto;
+  color: #64748b;
+}
+
+.assistant-chat {
+  min-height: 480px;
+  max-height: 65vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 30%),
+    #ffffff;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
+}
+
+.assistant-message {
+  display: grid;
+  gap: 6px;
+  width: min(820px, 92%);
+}
+
+.assistant-message--user {
+  align-self: flex-end;
+}
+
+.assistant-message--assistant {
+  align-self: flex-start;
+}
+
+.assistant-message__role {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.assistant-message--user .assistant-message__role {
+  text-align: right;
+}
+
+.assistant-message__body {
+  display: grid;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.assistant-message--assistant .assistant-message__body {
+  border: 1px solid #e2e8f0;
+  border-top-left-radius: 4px;
+  color: #1e293b;
+  background: #f8fafc;
+}
+
+.assistant-message--user .assistant-message__body {
+  border-top-right-radius: 4px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+}
+
+.assistant-message__loading {
+  color: #64748b;
+}
+
+.assistant-tool {
+  overflow: hidden;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #ffffff;
+  white-space: normal;
+}
+
+.assistant-tool__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  color: #3730a3;
+  background: #eef2ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.assistant-tool__summary code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #312e81;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.assistant-tool__summary .ant-tag {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.assistant-tool__content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+
+.assistant-tool__label {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.assistant-tool pre {
+  min-height: 70px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 9px;
+  border-radius: 8px;
+  color: #dbeafe;
+  background: #0f172a;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-composer {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.assistant-composer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .assistant-demo-bar__hint {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .assistant-chat {
+    min-height: 420px;
+    padding: 14px;
+  }
+
+  .assistant-message {
+    width: 100%;
+  }
+
+  .assistant-tool__content {
+    grid-template-columns: 1fr;
+  }
+}

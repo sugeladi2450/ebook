@@ -1,0 +1,33 @@
+package com.example.bookstore.service.agent;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TextEmbeddingServiceTest {
+    private static TextEmbeddingService embeddingService;
+
+    @BeforeAll
+    static void loadModel() {
+        embeddingService = new TextEmbeddingService();
+        embeddingService.init();
+    }
+
+    @AfterAll
+    static void closeModel() {
+        embeddingService.close();
+    }
+
+    @Test
+    void shouldCreateNormalizedEmbeddingAndRankRelatedTextHigher() {
+        double[] query = embeddingService.embed("塑封拆开以后还能退货吗");
+        double[] related = embeddingService.embed("塑封图书拆封后不支持无理由退货");
+        double[] unrelated = embeddingService.embed("金卡会员购买纸质图书享受九折");
+
+        assertThat(query).hasSize(TextEmbeddingService.DIMENSION);
+        assertThat(embeddingService.cosineSimilarity(query, related))
+                .isGreaterThan(embeddingService.cosineSimilarity(query, unrelated));
+    }
+}

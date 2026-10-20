@@ -26,7 +26,6 @@ export async function requestJson(path, options = {}) {
         }
       }
     } catch {
-      // Keep the status-based message when the backend does not return JSON.
     }
     throw new Error(message);
   }

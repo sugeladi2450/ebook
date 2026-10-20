@@ -1,0 +1,403 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "E-Book-Store Book Management API",
+    "description": "E-Book-Store 图书管理 RESTful API，提供图书分页查询、分类过滤、详情查询、新增图书和库存更新功能。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发服务器"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Books",
+      "description": "图书查询与管理接口"
+    }
+  ],
+  "paths": {
+    "/api/books": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "获取图书列表",
+        "description": "分页获取图书列表，并可根据图书分类（category）过滤。page 从 0 开始计数。",
+        "operationId": "listBooks",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码，从 0 开始",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "minimum": 0, "default": 0 },
+            "example": 0
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "每页返回的图书数量，1–100",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "minimum": 1, "maximum": 100, "default": 20 },
+            "example": 20
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "图书分类，省略时查询全部分类",
+            "required": false,
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "example": "计算机"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取图书列表",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BookPage" },
+                "example": {
+                  "content": [
+                    {
+                      "id": 1,
+                      "title": "深入理解计算机系统",
+                      "author": "Randal E. Bryant",
+                      "isbn": "9787111544937",
+                      "category": "计算机",
+                      "price": 13900,
+                      "stock": 25,
+                      "cover": "https://example.com/images/books/1.jpg",
+                      "description": "介绍计算机系统的核心概念。",
+                      "sales": 120
+                    }
+                  ],
+                  "page": 0,
+                  "size": 20,
+                  "totalElements": 1,
+                  "totalPages": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "分页参数或分类参数不合法",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "size 必须介于 1 和 100 之间",
+                  "path": "/api/books",
+                  "timestamp": "2026-10-19T16:00:00+08:00"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Books"],
+        "summary": "添加新书",
+        "description": "创建一本新图书。ISBN 在系统内唯一，重复时返回 409。价格单位为人民币分。",
+        "operationId": "createBook",
+        "requestBody": {
+          "description": "新图书信息",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateBookRequest" },
+              "example": {
+                "title": "深入理解计算机系统",
+                "author": "Randal E. Bryant",
+                "isbn": "9787111544937",
+                "category": "计算机",
+                "price": 13900,
+                "stock": 25,
+                "cover": "https://example.com/images/books/1.jpg",
+                "description": "介绍计算机系统的核心概念。"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "图书创建成功",
+            "headers": {
+              "Location": {
+                "description": "新创建图书的资源地址",
+                "schema": { "type": "string", "format": "uri" },
+                "example": "http://localhost:8080/api/books/1"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Book" },
+                "example": {
+                  "id": 1,
+                  "title": "深入理解计算机系统",
+                  "author": "Randal E. Bryant",
+                  "isbn": "9787111544937",
+                  "category": "计算机",
+                  "price": 13900,
+                  "stock": 25,
+                  "cover": "https://example.com/images/books/1.jpg",
+                  "description": "介绍计算机系统的核心概念。",
+                  "sales": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求体格式错误或字段校验失败",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "ISBN 已被其他图书使用",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "ISBN 9787111544937 已存在",
+                  "path": "/api/books",
+                  "timestamp": "2026-10-19T16:00:00+08:00"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/{bookId}": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "查看单本书详情",
+        "description": "根据图书 ID 获取指定图书的完整信息。不存在时返回 404。",
+        "operationId": "getBookById",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "图书 ID",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取图书详情",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Book" },
+                "example": {
+                  "id": 1,
+                  "title": "深入理解计算机系统",
+                  "author": "Randal E. Bryant",
+                  "isbn": "9787111544937",
+                  "category": "计算机",
+                  "price": 13900,
+                  "stock": 25,
+                  "cover": "https://example.com/images/books/1.jpg",
+                  "description": "介绍计算机系统的核心概念。",
+                  "sales": 120
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "指定图书不存在",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "未找到 ID 为 999 的图书",
+                  "path": "/api/books/999",
+                  "timestamp": "2026-10-19T16:00:00+08:00"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/{bookId}/stock": {
+      "patch": {
+        "tags": ["Books"],
+        "summary": "更新图书库存",
+        "description": "根据图书 ID 局部更新库存数量，只接受 stock 字段。库存不得为负数。",
+        "operationId": "updateBookStock",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "需要更新库存的图书 ID",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "description": "新的库存数量",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateStockRequest" },
+              "example": { "stock": 50 }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "库存更新成功",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Book" },
+                "example": {
+                  "id": 1,
+                  "title": "深入理解计算机系统",
+                  "author": "Randal E. Bryant",
+                  "isbn": "9787111544937",
+                  "category": "计算机",
+                  "price": 13900,
+                  "stock": 50,
+                  "cover": "https://example.com/images/books/1.jpg",
+                  "description": "介绍计算机系统的核心概念。",
+                  "sales": 120
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bookId 或库存数量不合法（stock 小于 0）",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "指定图书不存在",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "description": "图书完整信息",
+        "required": ["id", "title", "author", "isbn", "category", "price", "stock", "sales"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "minimum": 1, "description": "图书 ID", "example": 1 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "书名", "example": "深入理解计算机系统" },
+          "author": { "type": "string", "minLength": 1, "maxLength": 255, "description": "作者", "example": "Randal E. Bryant" },
+          "isbn": { "type": "string", "minLength": 10, "maxLength": 64, "description": "图书 ISBN，在系统中唯一", "example": "9787111544937" },
+          "category": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类", "example": "计算机" },
+          "price": { "type": "integer", "format": "int64", "minimum": 0, "description": "图书价格，单位为人民币分", "example": 13900 },
+          "stock": { "type": "integer", "format": "int32", "minimum": 0, "description": "当前库存数量", "example": 25 },
+          "cover": { "type": "string", "format": "uri", "maxLength": 512, "description": "图书封面 URL", "example": "https://example.com/images/books/1.jpg" },
+          "description": { "type": "string", "maxLength": 5000, "description": "图书详细描述", "example": "介绍计算机系统的核心概念。" },
+          "sales": { "type": "integer", "format": "int32", "minimum": 0, "description": "累计销量", "example": 120 }
+        }
+      },
+      "BookPage": {
+        "type": "object",
+        "description": "分页图书列表",
+        "required": ["content", "page", "size", "totalElements", "totalPages"],
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "当前页的图书数据",
+            "items": { "$ref": "#/components/schemas/Book" }
+          },
+          "page": { "type": "integer", "format": "int32", "minimum": 0, "description": "当前页码，从 0 开始", "example": 0 },
+          "size": { "type": "integer", "format": "int32", "minimum": 1, "maximum": 100, "description": "每页图书数量", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "minimum": 0, "description": "符合查询条件的图书总数", "example": 45 },
+          "totalPages": { "type": "integer", "format": "int32", "minimum": 0, "description": "总页数", "example": 3 }
+        }
+      },
+      "CreateBookRequest": {
+        "type": "object",
+        "description": "添加新书的请求数据",
+        "required": ["title", "author", "isbn", "category", "price", "stock"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "书名（必填）", "example": "深入理解计算机系统" },
+          "author": { "type": "string", "minLength": 1, "maxLength": 255, "description": "作者（必填）", "example": "Randal E. Bryant" },
+          "isbn": { "type": "string", "minLength": 10, "maxLength": 64, "description": "图书 ISBN，必须唯一（必填）", "example": "9787111544937" },
+          "category": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类（必填）", "example": "计算机" },
+          "price": { "type": "integer", "format": "int64", "minimum": 0, "description": "图书价格，单位为人民币分（必填）", "example": 13900 },
+          "stock": { "type": "integer", "format": "int32", "minimum": 0, "description": "初始库存数量（必填）", "example": 25 },
+          "cover": { "type": "string", "format": "uri", "maxLength": 512, "description": "图书封面 URL" },
+          "description": { "type": "string", "maxLength": 5000, "description": "图书详细描述" }
+        }
+      },
+      "UpdateStockRequest": {
+        "type": "object",
+        "description": "更新图书库存的请求数据",
+        "required": ["stock"],
+        "properties": {
+          "stock": { "type": "integer", "format": "int32", "minimum": 0, "description": "更新后的库存数量", "example": 50 }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "统一错误响应",
+        "required": ["status", "error", "message", "path", "timestamp"],
+        "properties": {
+          "status": { "type": "integer", "format": "int32", "description": "HTTP 状态码", "example": 400 },
+          "error": { "type": "string", "description": "HTTP 错误类型", "example": "Bad Request" },
+          "message": { "type": "string", "description": "具体错误信息", "example": "请求参数不合法" },
+          "path": { "type": "string", "description": "产生错误的请求路径", "example": "/api/books" },
+          "timestamp": { "type": "string", "format": "date-time", "description": "错误发生时间", "example": "2026-10-19T16:00:00+08:00" }
+        }
+      }
+    }
+  }
+}

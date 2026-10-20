@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vite/
 bookstore-backend/target/
+.models/
+.assignment2-package-staging/
+*.zip

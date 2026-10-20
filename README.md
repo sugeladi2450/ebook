@@ -14,6 +14,8 @@
 - 管理个人资料和收货地址
 - 修改登录密码
 - 查看个人消费及购书统计
+- 使用智能助手查询实时库存和模拟竞争对手价格
+- 使用 ReAct 导购 Agent 获取图书推荐并通过 RAG 查询退换货与会员政策
 
 ### 管理员
 
@@ -49,8 +51,10 @@ ebook/
 │   ├── src/main/java/         # Controller、Service、Repository、Entity 等
 │   ├── src/main/resources/
 │   │   ├── application.yml    # 服务及数据库配置
+│   │   ├── knowledge/         # 退换货与会员政策 RAG 文档
 │   │   └── db/init.sql        # 数据库结构和演示数据
 │   └── src/test/              # 后端单元测试
+├── docs/                      # 作业实现与运行说明
 ├── scripts/dev.mjs            # 前后端联合启动脚本
 └── package.json               # 工作区统一命令
 ```
@@ -231,6 +235,8 @@ VITE_API_BASE_URL=http://localhost:8080
 | `/cart` | 购物车 |
 | `/orders` | 用户订单 |
 | `/statistics` | 用户消费统计 |
+| `/assistant` | AI 智能助手与 Function Calling 执行轨迹 |
+| `/shopping-agent` | ReAct 导购 Agent、图书推荐、RAG 政策问答与执行日志 |
 | `/profile` | 个人资料与收货地址 |
 | `/admin/users` | 用户管理 |
 | `/admin/books` | 图书管理 |
@@ -249,6 +255,60 @@ VITE_API_BASE_URL=http://localhost:8080
 | 订单 | `/api/v1/orders` | 订单查询及结算 |
 | 用户统计 | `/api/v1/statistics` | 个人消费统计 |
 | 管理端 | `/api/v1/admin` | 用户、图书、订单和统计管理 |
+| 智能助手 | `/api/v1/assistant/chat` | 调用模型查询库存和模拟竞品价格 |
+| 导购 Agent | `/api/v1/shopping-agent` | 书目检索、政策 RAG 和 ReAct 执行轨迹 |
+
+## AI 智能助手配置
+
+智能助手使用 DeepSeek Responses API 的 Function Calling。API Key 只配置在后端环境变量中，
+不要写入前端代码或提交到版本库。
+
+PowerShell 示例：
+
+```powershell
+$env:DEEPSEEK_API_KEY = "你的 DeepSeek API Key"
+$env:DEEPSEEK_MODEL = "deepseek-flash"
+npm run dev
+```
+
+可选环境变量：
+
+| 变量 | 默认值 | 用途 |
+| --- | --- | --- |
+| `DEEPSEEK_API_KEY` | 无 | DeepSeek API Key，使用智能助手时必须设置 |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | Responses API 使用的模型 |
+| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | DeepSeek API 基础地址 |
+| `DEEPSEEK_TIMEOUT_SECONDS` | `30` | 模型请求超时时间 |
+| `COMPETITOR_TIMEOUT_MS` | `800` | 模拟竞争对手价格接口超时时间 |
+
+启动后访问 `http://localhost:5173/assistant`。推荐演示问题：
+
+```text
+帮我查一下 ISBN 为 9787208194601 的书还有多少本，顺便看看别家卖多少钱
+```
+
+页面会展示模型触发的 `check_inventory` 和 `get_competitor_price`、函数参数、
+本地执行结果以及模型最终生成的自然语言回答。后端控制台也会打印每次 Tool Call。
+
+异常处理演示：
+
+- 输入字母或位数错误的 ISBN，Tool 会返回 `INVALID_ISBN`，模型应请用户更正；
+- 使用 ISBN `00000` 查询竞争对手价格，会稳定触发模拟超时，模型应说明暂时无法查询并建议重试。
+
+## ReAct 导购 Agent 与政策 RAG
+
+启动项目后访问 `http://localhost:5173/shopping-agent`。推荐演示问题：
+
+```text
+我想要一本关于 Java 编程的书，另外如果买了不喜欢，拆了塑封还能退吗？
+```
+
+Agent 会先调用 `search_book_catalog` 查询数据库中的真实书目，再调用
+`query_store_policy` 检索已切分并向量化的政策文档，最后结合两个 Observation
+生成回答。页面会展示完整的 Thought → Action → Observation 执行日志。
+
+作业 3 的架构、评分点对应关系、运行方法和测试说明详见
+[`docs/作业3-实现说明.md`](docs/作业3-实现说明.md)。
 
 ## 构建与测试
 

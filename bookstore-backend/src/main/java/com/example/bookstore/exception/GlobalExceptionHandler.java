@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * 全局异常处理器：统一将各类业务异常转换为规范的 JSON 错误响应。
- * 涵盖参数校验、认证授权、资源未找到、业务冲突等场景。
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -69,6 +65,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(exception.getMessage(), null));
+    }
+
+    @ExceptionHandler(AssistantConfigurationException.class)
+    public ResponseEntity<Map<String, Object>> handleAssistantConfiguration(AssistantConfigurationException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(errorBody(exception.getMessage(), null));
+    }
+
+    @ExceptionHandler(DeepSeekApiException.class)
+    public ResponseEntity<Map<String, Object>> handleDeepSeekApi(DeepSeekApiException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(errorBody(exception.getMessage(), null));
     }
 
     private Map<String, Object> errorBody(String message, Object details) {

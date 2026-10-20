@@ -3,6 +3,8 @@ import AppLayout from "../components/layout/AppLayout";
 import AdminBooksPage from "../pages/admin/AdminBooksPage";
 import AdminStatisticsPage from "../pages/admin/AdminStatisticsPage";
 import AdminUsersPage from "../pages/admin/AdminUsersPage";
+import AssistantPage from "../pages/assistant/AssistantPage";
+import ShoppingAgentPage from "../pages/agent/ShoppingAgentPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import BookListPage from "../pages/books/BookListPage";
@@ -22,13 +24,11 @@ import {
   createUserStatisticsLoader,
 } from "./loaders/accountLoaders";
 
-// 创建应用路由：定义整个应用的路由结构，包括每个页面对应的路径、组件和数据加载器等信息
 export function createAppRouter(appData) {
   return createBrowserRouter(
     createRoutesFromElements(
       <Route element={<AppLayout navigation={appData.navigation} site={appData.site} />}>
         <Route
-          // 默认子路由，用户访问 / 根路径时，渲染这个页面（首页）
           index
           loader={createBookListLoader()}
           element={
@@ -73,6 +73,14 @@ export function createAppRouter(appData) {
           path="/statistics"
           loader={createUserStatisticsLoader()}
           element={<UserStatisticsPage siteName={appData.site.name} />}
+        />
+        <Route
+          path="/assistant"
+          element={<AssistantPage siteName={appData.site.name} />}
+        />
+        <Route
+          path="/shopping-agent"
+          element={<ShoppingAgentPage siteName={appData.site.name} />}
         />
         <Route
           path="/profile"

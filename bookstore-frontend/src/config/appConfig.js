@@ -12,6 +12,8 @@ export const appConfig = {
   },
   navigation: [
     { label: "书籍", path: "/" },
+    { label: "智能助手", path: "/assistant" },
+    { label: "导购 Agent", path: "/shopping-agent" },
     { label: "购物车", path: "/cart" },
     { label: "订单", path: "/orders" },
     { label: "我的统计", path: "/statistics", customerOnly: true },

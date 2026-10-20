@@ -7,14 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * 图书实体，映射到 book 表。
- * 包含书名、作者、ISBN、封面、库存、价格等完整图书信息。
- */
 @Entity
 @Table(name = "book")
 public class Book {
-    /** 主键，数据库自增 */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
