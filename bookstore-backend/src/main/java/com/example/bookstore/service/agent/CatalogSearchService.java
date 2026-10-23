@@ -4,14 +4,12 @@ import com.example.bookstore.entity.Book;
 import com.example.bookstore.repository.BookRepository;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
+/**
+ * 书目检索服务：基于SQL LIKE模糊查询，返回匹配的图书。
+ * 相关性评分：命中即返回1.0（因为是精确匹配，没有排序打分）。
+ */
 @Service
 public class CatalogSearchService {
     private final BookRepository bookRepository;
@@ -51,50 +49,6 @@ public class CatalogSearchService {
         );
     }
 
-    private Set<String> features(String text) {
-        Set<String> values = new LinkedHashSet<>();
-        for (String word : text.split("\\s+")) {
-            if (word.length() >= 2) {
-                values.add(word);
-            }
-        }
-        String compact = text.replace(" ", "");
-        for (int index = 0; index + 1 < compact.length(); index++) {
-            values.add(compact.substring(index, index + 2));
-        }
-        return values;
-    }
-
-    private int overlap(Set<String> left, Set<String> right) {
-        int count = 0;
-        for (String value : left) {
-            if (right.contains(value)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private String normalize(String text) {
-        if (text == null) {
-            return "";
-        }
-        return Normalizer.normalize(text, Normalizer.Form.NFKC)
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("[^\\p{IsHan}a-z0-9]+", " ")
-                .trim();
-    }
-
-    private List<String> nonNull(String... values) {
-        List<String> result = new ArrayList<>();
-        for (String value : values) {
-            if (value != null && !value.isBlank()) {
-                result.add(value);
-            }
-        }
-        return result;
-    }
-
     private String firstPresent(String... values) {
         for (String value : values) {
             if (value != null && !value.isBlank()) {
@@ -102,9 +56,6 @@ public class CatalogSearchService {
             }
         }
         return "";
-    }
-
-    private record ScoredBook(Book book, double score) {
     }
 
     public record CatalogBook(
