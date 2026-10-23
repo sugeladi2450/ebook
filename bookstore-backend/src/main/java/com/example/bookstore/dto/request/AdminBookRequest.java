@@ -26,6 +26,9 @@ public record AdminBookRequest(
         Integer price,
 
         @Size(max = 64, message = "分类不能超过 64 个字符")
-        String tag
+        String tag,
+
+        @Size(max = 2000, message = "简介不能超过 2000 个字符")
+        String description
 ) {
 }

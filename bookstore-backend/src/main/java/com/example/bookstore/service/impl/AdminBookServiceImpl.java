@@ -103,6 +103,9 @@ public class AdminBookServiceImpl implements AdminBookService {
             // 新建图书默认分类
             book.setTag("图书");
         }
+        if (StringUtils.hasText(request.description())) {
+            book.setDescription(request.description().trim());
+        }
 
         // 新建图书的简介默认值
         if (book.getId() == null) {
