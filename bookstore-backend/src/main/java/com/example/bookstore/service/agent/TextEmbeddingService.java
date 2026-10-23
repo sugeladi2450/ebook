@@ -14,13 +14,19 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Paths;
 
 /**
- * 文本向量化服务：基于 HuggingFace 上的 BGE（BAAI General Embedding）神经网络模型，
- * 通过 DJL（Deep Java Library）+ ONNX Runtime 在本地完成推理。
- *
- * 模型：Xenova/bge-small-zh-v1.5（BAAI/bge-small-zh-v1.5 的 ONNX 转换版），
- * 中文向量模型，输出 512 维、L2 归一化向量；点积即余弦相似度。
- * 模型路径可通过 application.yml 的 embedding.model-dir 配置。
- * 模型加载失败时不影响其他功能，只是 Agent 的语义检索功能不可用。
+ * 【作业3核心】文本向量化服务（RAG的检索基础）
+ * 
+ * 作用：把一段中文文本转成512维的向量，用来计算两段文字的语义相似度。
+ * 基于BGE（BAAI General Embedding）中文向量模型，通过DJL + ONNX Runtime本地推理。
+ * 
+ * RAG检索原理：
+ * 1. 初始化时：把政策文档切成9个chunk，每个chunk都算出向量，存起来
+ * 2. 用户提问时：把用户的问题也算出向量
+ * 3. 计算用户问题向量和每个chunk向量的余弦相似度
+ * 4. 返回相似度最高的前几个chunk作为检索结果
+ * 
+ * 模型：Xenova/bge-small-zh-v1.5（中文向量模型，输出512维L2归一化向量）
+ * 降级策略：模型加载失败不崩溃，只是语义检索功能不可用
  */
 @Service
 public class TextEmbeddingService {

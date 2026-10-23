@@ -13,7 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 图书浏览控制器：提供面向所有用户的图书列表和详情查询接口。
+ * 【作业1核心】图书浏览RESTful API
+ * 
+ * 符合RESTful规范的接口设计：
+ * - GET /api/books：获取图书列表（支持分页、分类过滤、关键词搜索）
+ * - GET /api/books/{id}：查看单本图书详情
+ * 
+ * 这些接口是公开的，不需要登录就能访问。
+ * 另外加了slow参数用来演示虚拟线程（作业4）。
  */
 @RestController
 @RequestMapping("/api")

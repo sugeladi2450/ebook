@@ -9,10 +9,23 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+/**
+ * 【作业4核心】JWT无状态认证拦截器
+ * 
+ * 作用：所有请求进来先经过这里，校验Authorization头里的Token是否有效。
+ * 无状态设计：服务器不存Session，每次请求都带Token，服务器自己验证签名就行。
+ * 
+ * 拦截逻辑：
+ * 1. 公开接口（登录、注册、图书浏览、Agent接口）直接放行
+ * 2. 需要登录的接口：从Authorization头取Bearer Token，验证签名
+ * 3. 管理端接口：必须是ADMIN角色才能访问
+ * 4. 图书写操作：POST/PUT/DELETE必须是ADMIN角色
+ */
 @Component
 public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    /** 请求属性名：把当前登录用户存在request里，Controller直接拿 */
     public static final String CURRENT_USER_ATTR = "CURRENT_JWT_USER";
 
     private final JwtTokenProvider jwtTokenProvider;

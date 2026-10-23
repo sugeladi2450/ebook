@@ -7,8 +7,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 书目检索服务：基于SQL LIKE模糊查询，返回匹配的图书。
- * 相关性评分：命中即返回1.0（因为是精确匹配，没有排序打分）。
+ * 【作业2/3共用】书目检索工具（Function Calling）
+ * 
+ * 作用：给大模型提供"查书目"的能力，不让大模型自己编书。
+ * 实现：SQL LIKE模糊查询，书名、作者、标签任一包含关键词就返回。
+ * 
+ * 大模型调用这个工具的时候，传一个关键词，它返回匹配的图书列表。
+ * 这样大模型回答"有什么关于微服务的书"的时候，是基于真实数据库里的书，不是瞎编的。
  */
 @Service
 public class CatalogSearchService {

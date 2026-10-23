@@ -11,6 +11,16 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+/**
+ * 【作业4核心】JWT Token生成与验证服务
+ * 
+ * 无状态认证原理：
+ * - 登录成功后，服务器用密钥签发一个JWT Token给客户端
+ * - Token里存了用户ID、用户名、角色，还有过期时间
+ * - 客户端每次请求都带着这个Token
+ * - 服务器不用存Session，只要用同一个密钥验证Token签名对不对就行
+ * - 验签通过就知道你是谁、是什么角色
+ */
 @Service
 public class JwtTokenProvider {
 

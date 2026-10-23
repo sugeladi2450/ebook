@@ -1,7 +1,13 @@
+# ==========================================
+# 【作业4】高并发无状态 RESTful API 配置
+# ==========================================
 server:
   port: ${SERVER_PORT:8080}
 
 spring:
+  # 【作业4核心】Java 21 虚拟线程配置
+  # 开启后，所有Web请求都用虚拟线程处理，而不是传统的平台线程池
+  # 优势：I/O阻塞时不占用系统线程，高并发下吞吐量更高
   threads:
     virtual:
       enabled: true
@@ -17,19 +23,25 @@ spring:
     open-in-view: false
     show-sql: true
 
+# 【作业4核心】JWT无状态认证配置
+# 签名密钥：生产环境必须通过环境变量注入，这里是开发环境默认值
 jwt:
   secret: ${JWT_SECRET:dev-only-secret-please-change-me-32chars-min}
+  # Token过期时间：默认24小时
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
+# 【作业2/3】DeepSeek大模型API配置
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
   base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
   model: ${DEEPSEEK_MODEL:deepseek-flash}
   timeout-seconds: ${DEEPSEEK_TIMEOUT_SECONDS:30}
 
+# 【作业2】模拟竞争对手价格查询的超时时间
 assistant:
   competitor:
     timeout-ms: ${COMPETITOR_TIMEOUT_MS:800}
 
+# 【作业3】BGE向量模型配置
 embedding:
   model-dir: ${EMBEDDING_MODEL_DIR:../.models/bge-small-zh-v1.5}

@@ -18,10 +18,29 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * 【作业3核心】智能导购Agent（ReAct模式实现）
+ * 
+ * ReAct = Reason + Act，思考和行动交替进行：
+ * 循环流程：
+ *   Thought（思考）→ Action（调用工具）→ Observation（看结果）→ 再思考 → ...
+ * 直到大模型认为信息足够了，输出最终回答。
+ * 
+ * 两个工具：
+ * 1. search_book_catalog：查书目（书名、作者、库存、价格）
+ * 2. query_store_policy：查政策（退换货、会员规则）
+ * 
+ * 最多循环6轮，防止死循环。
+ */
 @Service
 public class ShoppingAgentService {
     private static final Logger logger = LoggerFactory.getLogger(ShoppingAgentService.class);
+    /** 最多ReAct循环轮数，防止死循环 */
     private static final int MAX_REACT_ITERATIONS = 6;
+    
+    /**
+     * Agent系统提示词：告诉大模型它是谁、有什么工具、怎么用工具
+     */
     private static final String AGENT_INSTRUCTIONS = """
             你是 E-Book-Store 的中文导购 Agent，采用 ReAct 模式完成任务。
             你有两个工具：search_book_catalog 用于检索真实书目，query_store_policy 用于从 RAG 知识库检索退换货和会员政策。

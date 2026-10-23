@@ -22,8 +22,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 管理员图书管理控制器：提供图书的增删改查接口，仅限管理员操作。
- * 权限由 JWT 拦截器校验，不再接受客户端传入的 adminId。
+ * 【作业1核心】管理员图书管理RESTful API（增删改查）
+ * 
+ * 接口列表：
+ * - GET /api/books/admin：管理员查看所有图书列表
+ * - POST /api/books：新增图书
+ * - PUT /api/books/{id}：更新图书信息
+ * - PATCH /api/books/{id}/stock：更新库存
+ * - DELETE /api/books/{id}：删除图书
+ * 
+ * 权限要求：必须是ADMIN角色，由JWT拦截器统一校验。
+ * 无状态设计：不依赖Session，每次请求带Token就行。
  */
 @Validated
 @RestController

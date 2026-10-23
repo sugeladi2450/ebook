@@ -14,11 +14,24 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 【作业3核心】政策知识库RAG检索服务
+ * 
+ * RAG（Retrieval-Augmented Generation）原理：
+ * 1. 初始化：把store-policy.txt政策文档按章节切成9个chunk
+ * 2. 每个chunk都用BGE模型算出向量，存起来
+ * 3. 用户提问：把问题也算出向量，和每个chunk的向量算余弦相似度
+ * 4. 返回相似度最高的前2-3个chunk，作为大模型回答的参考依据
+ * 
+ * 这样大模型回答政策问题的时候，不是凭空编的，而是基于真实的政策文档内容。
+ * 降级策略：向量模型加载失败时，返回degraded=true，不再假装正常检索。
+ */
 @Service
 public class PolicyRagService {
 
     private final Resource policyResource;
     private final TextEmbeddingService embeddingService;
+    /** 内存索引：所有政策分块及其向量 */
     private volatile List<PolicyChunk> index = List.of();
 
     public PolicyRagService(
