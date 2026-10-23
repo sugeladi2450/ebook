@@ -1,17 +1,4 @@
-import { requestJson } from "../apiClient";
-
-function withAdminId(path, adminId, params = {}) {
-  const searchParams = new URLSearchParams({
-    adminId: String(adminId),
-    ...Object.fromEntries(
-      Object.entries(params)
-        .filter(([, value]) => value !== undefined && value !== null && value !== "")
-        .map(([key, value]) => [key, String(value)]),
-    ),
-  });
-
-  return `${path}?${searchParams.toString()}`;
-}
+﻿import { requestJson } from "../apiClient";
 
 function normalizeBookPayload(values) {
   return {
@@ -25,27 +12,51 @@ function normalizeBookPayload(values) {
   };
 }
 
-export function fetchAdminBooks(adminId, keyword = "") {
-  return requestJson(withAdminId("/api/v1/admin/books", adminId, { keyword }));
+/**
+ * 获取所有图书（管理员用）
+ */
+export function fetchAdminBooks(keyword = "") {
+  const params = new URLSearchParams();
+  if (keyword) params.set("keyword", keyword);
+  const query = params.toString();
+  return requestJson(`/api/books/admin${query ? `?${query}` : ""}`);
 }
 
-export function createAdminBook(adminId, values) {
-  return requestJson(withAdminId("/api/v1/admin/books", adminId), {
+/**
+ * 添加新书
+ */
+export function createAdminBook(values) {
+  return requestJson("/api/books", {
     method: "POST",
     body: JSON.stringify(normalizeBookPayload(values)),
   });
 }
 
-export function updateAdminBook(adminId, bookId, values) {
-  return requestJson(withAdminId(`/api/v1/admin/books/${encodeURIComponent(bookId)}`, adminId), {
+/**
+ * 更新图书信息
+ */
+export function updateAdminBook(bookId, values) {
+  return requestJson(`/api/books/${encodeURIComponent(bookId)}`, {
     method: "PUT",
     body: JSON.stringify(normalizeBookPayload(values)),
   });
 }
 
-export function deleteAdminBook(adminId, bookId) {
-  return requestJson(withAdminId(`/api/v1/admin/books/${encodeURIComponent(bookId)}`, adminId), {
+/**
+ * 删除图书
+ */
+export function deleteAdminBook(bookId) {
+  return requestJson(`/api/books/${encodeURIComponent(bookId)}`, {
     method: "DELETE",
   });
 }
 
+/**
+ * 更新库存
+ */
+export function updateAdminBookStock(bookId, stock) {
+  return requestJson(`/api/books/${encodeURIComponent(bookId)}/stock`, {
+    method: "PATCH",
+    body: JSON.stringify({ stock: Number(stock) }),
+  });
+}

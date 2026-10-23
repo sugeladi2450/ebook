@@ -24,13 +24,13 @@ public interface OrderService {
 
     /**
      * 管理员查询系统中所有用户的订单，支持按时间范围和书名过滤。
-     * @param adminId 管理员用户ID（用于权限校验）
+     * 权限由 JWT 拦截器统一校验，Service 层不再接收 adminId 参数。
      * @param startDate 订单创建起始日期（含），null 表示不限制
      * @param endDate 订单创建结束日期（含），null 表示不限制
      * @param bookName 书名关键字（模糊匹配），null 表示不限制
      * @return 按创建时间降序排列的全部订单列表
      */
-    List<OrderResponse> getAdminOrders(Long adminId, LocalDate startDate, LocalDate endDate, String bookName);
+    List<OrderResponse> getAdminOrders(LocalDate startDate, LocalDate endDate, String bookName);
 
     /**
      * 购物车结算：将指定购物车商品转为订单，扣减库存，清空已结算商品。

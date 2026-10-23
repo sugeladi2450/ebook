@@ -1,4 +1,4 @@
-import { requestJson } from "../apiClient";
+﻿import { requestJson } from "../apiClient";
 
 function buildAddressPayload(values) {
   const [province, city, district] = values.region ?? [];
@@ -15,11 +15,11 @@ function buildAddressPayload(values) {
 }
 
 export async function fetchAddresses(userId) {
-  return requestJson(`/api/v1/users/${encodeURIComponent(userId)}/addresses`);
+  return requestJson(`/api/users/${encodeURIComponent(userId)}/addresses`);
 }
 
 export async function createAddress(userId, values) {
-  return requestJson(`/api/v1/users/${encodeURIComponent(userId)}/addresses`, {
+  return requestJson(`/api/users/${encodeURIComponent(userId)}/addresses`, {
     method: "POST",
     body: JSON.stringify(buildAddressPayload(values)),
   });
@@ -27,7 +27,7 @@ export async function createAddress(userId, values) {
 
 export async function updateAddress(userId, addressId, values) {
   return requestJson(
-    `/api/v1/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
+    `/api/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
     {
       method: "PUT",
       body: JSON.stringify(buildAddressPayload(values)),
@@ -37,7 +37,7 @@ export async function updateAddress(userId, addressId, values) {
 
 export async function deleteAddress(userId, addressId) {
   return requestJson(
-    `/api/v1/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
+    `/api/users/${encodeURIComponent(userId)}/addresses/${encodeURIComponent(addressId)}`,
     {
       method: "DELETE",
     },

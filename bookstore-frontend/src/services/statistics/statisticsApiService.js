@@ -1,4 +1,4 @@
-import { requestJson } from "../apiClient";
+﻿import { requestJson } from "../apiClient";
 
 function buildQuery(params) {
   const searchParams = new URLSearchParams();
@@ -46,7 +46,7 @@ export async function fetchUserPurchaseStats(userId, filters = {}) {
     startDate: filters.startDate,
     endDate: filters.endDate,
   });
-  const data = await requestJson(`/api/v1/statistics/me?${query}`);
+  const data = await requestJson(`/api/statistics/me?${query}`);
   return {
     books: (data.books ?? []).map(normalizeBookSalesStat),
     totalBooks: Number(data.totalBooks ?? 0),
@@ -60,7 +60,7 @@ export async function fetchAdminBookSalesStats(adminId, filters = {}) {
     startDate: filters.startDate,
     endDate: filters.endDate,
   });
-  const data = await requestJson(`/api/v1/admin/statistics/books?${query}`);
+  const data = await requestJson(`/api/admin/statistics/books?${query}`);
   return (data ?? []).map(normalizeBookSalesStat);
 }
 
@@ -70,7 +70,7 @@ export async function fetchAdminUserConsumptionStats(adminId, filters = {}) {
     startDate: filters.startDate,
     endDate: filters.endDate,
   });
-  const data = await requestJson(`/api/v1/admin/statistics/users?${query}`);
+  const data = await requestJson(`/api/admin/statistics/users?${query}`);
   return (data ?? []).map(normalizeUserConsumptionStat);
 }
 

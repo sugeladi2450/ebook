@@ -22,16 +22,16 @@
       "get": {
         "tags": ["Books"],
         "summary": "获取图书列表",
-        "description": "分页获取图书列表，并可根据图书分类（category）过滤。page 从 0 开始计数。",
+        "description": "分页获取图书列表，并可根据图书分类（category）过滤。page 从 1 开始计数。",
         "operationId": "listBooks",
         "parameters": [
           {
             "name": "page",
             "in": "query",
-            "description": "页码，从 0 开始",
+            "description": "页码，从 1 开始",
             "required": false,
-            "schema": { "type": "integer", "format": "int32", "minimum": 0, "default": 0 },
-            "example": 0
+            "schema": { "type": "integer", "format": "int32", "minimum": 1, "default": 1 },
+            "example": 1
           },
           {
             "name": "size",
@@ -44,7 +44,7 @@
           {
             "name": "category",
             "in": "query",
-            "description": "图书分类，省略时查询全部分类",
+            "description": "图书分类（对应数据库 tag 字段），省略时查询全部分类",
             "required": false,
             "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
             "example": "计算机"
@@ -57,13 +57,13 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/BookPage" },
                 "example": {
-                  "content": [
+                  "items": [
                     {
                       "id": 1,
                       "title": "深入理解计算机系统",
                       "author": "Randal E. Bryant",
                       "isbn": "9787111544937",
-                      "category": "计算机",
+                      "tag": "计算机",
                       "price": 13900,
                       "stock": 25,
                       "cover": "https://example.com/images/books/1.jpg",
@@ -71,10 +71,10 @@
                       "sales": 120
                     }
                   ],
-                  "page": 0,
-                  "size": 20,
-                  "totalElements": 1,
-                  "totalPages": 1
+                  "totalItems": 1,
+                  "totalPages": 1,
+                  "currentPage": 1,
+                  "pageSize": 20
                 }
               }
             }
@@ -119,7 +119,7 @@
                 "title": "深入理解计算机系统",
                 "author": "Randal E. Bryant",
                 "isbn": "9787111544937",
-                "category": "计算机",
+                "tag": "计算机",
                 "price": 13900,
                 "stock": 25,
                 "cover": "https://example.com/images/books/1.jpg",
@@ -146,7 +146,7 @@
                   "title": "深入理解计算机系统",
                   "author": "Randal E. Bryant",
                   "isbn": "9787111544937",
-                  "category": "计算机",
+                  "tag": "计算机",
                   "price": 13900,
                   "stock": 25,
                   "cover": "https://example.com/images/books/1.jpg",
@@ -217,7 +217,7 @@
                   "title": "深入理解计算机系统",
                   "author": "Randal E. Bryant",
                   "isbn": "9787111544937",
-                  "category": "计算机",
+                  "tag": "计算机",
                   "price": 13900,
                   "stock": 25,
                   "cover": "https://example.com/images/books/1.jpg",
@@ -290,7 +290,7 @@
                   "title": "深入理解计算机系统",
                   "author": "Randal E. Bryant",
                   "isbn": "9787111544937",
-                  "category": "计算机",
+                  "tag": "计算机",
                   "price": 13900,
                   "stock": 50,
                   "cover": "https://example.com/images/books/1.jpg",
@@ -333,13 +333,13 @@
       "Book": {
         "type": "object",
         "description": "图书完整信息",
-        "required": ["id", "title", "author", "isbn", "category", "price", "stock", "sales"],
+        "required": ["id", "title", "author", "isbn", "tag", "price", "stock", "sales"],
         "properties": {
           "id": { "type": "integer", "format": "int64", "minimum": 1, "description": "图书 ID", "example": 1 },
           "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "书名", "example": "深入理解计算机系统" },
           "author": { "type": "string", "minLength": 1, "maxLength": 255, "description": "作者", "example": "Randal E. Bryant" },
           "isbn": { "type": "string", "minLength": 10, "maxLength": 64, "description": "图书 ISBN，在系统中唯一", "example": "9787111544937" },
-          "category": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类", "example": "计算机" },
+          "tag": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类标签", "example": "计算机" },
           "price": { "type": "integer", "format": "int64", "minimum": 0, "description": "图书价格，单位为人民币分", "example": 13900 },
           "stock": { "type": "integer", "format": "int32", "minimum": 0, "description": "当前库存数量", "example": 25 },
           "cover": { "type": "string", "format": "uri", "maxLength": 512, "description": "图书封面 URL", "example": "https://example.com/images/books/1.jpg" },
@@ -350,28 +350,28 @@
       "BookPage": {
         "type": "object",
         "description": "分页图书列表",
-        "required": ["content", "page", "size", "totalElements", "totalPages"],
+        "required": ["items", "totalItems", "totalPages", "currentPage", "pageSize"],
         "properties": {
-          "content": {
+          "items": {
             "type": "array",
             "description": "当前页的图书数据",
             "items": { "$ref": "#/components/schemas/Book" }
           },
-          "page": { "type": "integer", "format": "int32", "minimum": 0, "description": "当前页码，从 0 开始", "example": 0 },
-          "size": { "type": "integer", "format": "int32", "minimum": 1, "maximum": 100, "description": "每页图书数量", "example": 20 },
-          "totalElements": { "type": "integer", "format": "int64", "minimum": 0, "description": "符合查询条件的图书总数", "example": 45 },
-          "totalPages": { "type": "integer", "format": "int32", "minimum": 0, "description": "总页数", "example": 3 }
+          "totalItems": { "type": "integer", "format": "int64", "minimum": 0, "description": "符合查询条件的图书总数", "example": 45 },
+          "totalPages": { "type": "integer", "format": "int32", "minimum": 0, "description": "总页数", "example": 3 },
+          "currentPage": { "type": "integer", "format": "int32", "minimum": 1, "description": "当前页码，从 1 开始", "example": 1 },
+          "pageSize": { "type": "integer", "format": "int32", "minimum": 1, "maximum": 100, "description": "每页图书数量", "example": 20 }
         }
       },
       "CreateBookRequest": {
         "type": "object",
         "description": "添加新书的请求数据",
-        "required": ["title", "author", "isbn", "category", "price", "stock"],
+        "required": ["title", "author", "isbn", "tag", "price", "stock"],
         "properties": {
           "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "书名（必填）", "example": "深入理解计算机系统" },
           "author": { "type": "string", "minLength": 1, "maxLength": 255, "description": "作者（必填）", "example": "Randal E. Bryant" },
           "isbn": { "type": "string", "minLength": 10, "maxLength": 64, "description": "图书 ISBN，必须唯一（必填）", "example": "9787111544937" },
-          "category": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类（必填）", "example": "计算机" },
+          "tag": { "type": "string", "minLength": 1, "maxLength": 64, "description": "图书分类标签（必填）", "example": "计算机" },
           "price": { "type": "integer", "format": "int64", "minimum": 0, "description": "图书价格，单位为人民币分（必填）", "example": 13900 },
           "stock": { "type": "integer", "format": "int32", "minimum": 0, "description": "初始库存数量（必填）", "example": 25 },
           "cover": { "type": "string", "format": "uri", "maxLength": 512, "description": "图书封面 URL" },

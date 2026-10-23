@@ -18,7 +18,7 @@ import java.time.LocalDate;
  */
 @Validated
 @RestController
-@RequestMapping("/api/v1/statistics")
+@RequestMapping("/api/statistics")
 public class StatisticsController {
     private final StatisticsService statisticsService;
 

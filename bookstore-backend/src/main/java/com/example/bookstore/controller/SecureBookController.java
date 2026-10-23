@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/secure/books")
+@RequestMapping("/api/secure/books")
 public class SecureBookController {
     private final BookService bookService;
 

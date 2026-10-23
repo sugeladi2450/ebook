@@ -1,4 +1,4 @@
-import { requestJson } from "../apiClient";
+﻿import { requestJson } from "../apiClient";
 import { buildOrderFromApi, buildOrdersFromApi } from "./orderDataService";
 
 function buildOrderQuery(params) {
@@ -18,7 +18,7 @@ export async function fetchOrders(userId, filters = {}) {
     endDate: filters.endDate,
     bookName: filters.bookName,
   });
-  const orders = await requestJson(`/api/v1/orders?${query}`);
+  const orders = await requestJson(`/api/orders?${query}`);
   return buildOrdersFromApi(orders);
 }
 
@@ -29,12 +29,12 @@ export async function fetchAdminOrders(adminId, filters = {}) {
     endDate: filters.endDate,
     bookName: filters.bookName,
   });
-  const orders = await requestJson(`/api/v1/admin/orders?${query}`);
+  const orders = await requestJson(`/api/admin/orders?${query}`);
   return buildOrdersFromApi(orders);
 }
 
 export async function checkoutCart(userId, cartItemIds = [], shippingAddressId) {
-  const order = await requestJson("/api/v1/orders", {
+  const order = await requestJson("/api/orders", {
     method: "POST",
     body: JSON.stringify({ userId, cartItemIds, shippingAddressId }),
   });
@@ -42,7 +42,7 @@ export async function checkoutCart(userId, cartItemIds = [], shippingAddressId) 
 }
 
 export async function directCheckout(userId, bookId, number = 1, shippingAddressId) {
-  const order = await requestJson("/api/v1/orders/direct", {
+  const order = await requestJson("/api/orders/direct", {
     method: "POST",
     body: JSON.stringify({ userId, bookId, number, shippingAddressId }),
   });

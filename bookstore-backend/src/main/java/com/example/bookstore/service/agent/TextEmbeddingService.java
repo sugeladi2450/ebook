@@ -4,11 +4,11 @@ import ai.djl.inference.Predictor;
 import ai.djl.huggingface.translator.TextEmbeddingTranslatorFactory;
 import ai.djl.repository.zoo.Criteria;
 import ai.djl.repository.zoo.ZooModel;
-import ai.djl.translate.TranslateException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Paths;
@@ -19,7 +19,8 @@ import java.nio.file.Paths;
  *
  * 模型：Xenova/bge-small-zh-v1.5（BAAI/bge-small-zh-v1.5 的 ONNX 转换版），
  * 中文向量模型，输出 512 维、L2 归一化向量；点积即余弦相似度。
- * 模型文件已预下载到项目根目录 .models/bge-small-zh-v1.5/ 下。
+ * 模型路径可通过 application.yml 的 embedding.model-dir 配置。
+ * 模型加载失败时不影响其他功能，只是 Agent 的语义检索功能不可用。
  */
 @Service
 public class TextEmbeddingService {
@@ -28,36 +29,54 @@ public class TextEmbeddingService {
     /** bge-small-zh-v1.5 的输出维度 */
     public static final int DIMENSION = 512;
 
-    /** 模型本地目录（项目根目录下的 .models/bge-small-zh-v1.5，从 bookstore-backend 出发的上一级） */
-    private static final String MODEL_DIR =
-            Paths.get("..", ".models", "bge-small-zh-v1.5").toAbsolutePath().toUri().toString();
+    /** 模型本地目录（从配置读取） */
+    private final String modelDir;
 
     private ZooModel<String, float[]> model;
     private Predictor<String, float[]> predictor;
+    private boolean available = false;
+
+    public TextEmbeddingService(@Value("${embedding.model-dir:../.models/bge-small-zh-v1.5}") String modelDir) {
+        this.modelDir = modelDir;
+    }
 
     @PostConstruct
     public void init() {
         try {
+            String modelUri = Paths.get(modelDir).toAbsolutePath().toUri().toString();
             Criteria<String, float[]> criteria = Criteria.builder()
                     .setTypes(String.class, float[].class)
                     .optEngine("OnnxRuntime")
-                    .optModelUrls(MODEL_DIR)
+                    .optModelUrls(modelUri)
                     .optTranslatorFactory(new TextEmbeddingTranslatorFactory())
                     .optArgument("includeTokenTypes", "true")
                     .optArgument("normalize", "true")
                     .build();
             model = criteria.loadModel();
             predictor = model.newPredictor();
-            logger.info("BGE 向量模型加载完成: {}", MODEL_DIR);
+            available = true;
+            logger.info("BGE 向量模型加载完成: {}", modelUri);
         } catch (Exception e) {
-            throw new IllegalStateException("无法加载 BGE 向量模型: " + MODEL_DIR, e);
+            available = false;
+            logger.warn("BGE 向量模型加载失败，Agent 语义检索功能不可用: {}. 请配置 embedding.model-dir 指向模型目录。", e.getMessage());
         }
     }
 
     /**
+     * 模型是否可用
+     */
+    public boolean isAvailable() {
+        return available;
+    }
+
+    /**
      * 将一段文本转为 512 维 BGE 向量。
+     * 如果模型不可用，返回全零向量（降级处理）。
      */
     public synchronized double[] embed(String text) {
+        if (!available) {
+            return new double[DIMENSION];
+        }
         if (text == null || text.isBlank()) {
             return new double[DIMENSION];
         }
@@ -68,8 +87,9 @@ public class TextEmbeddingService {
                 result[i] = vector[i];
             }
             return result;
-        } catch (TranslateException e) {
-            throw new IllegalStateException("BGE 向量推理失败", e);
+        } catch (Exception e) {
+            logger.warn("向量推理失败: {}", e.getMessage());
+            return new double[DIMENSION];
         }
     }
 

@@ -7,6 +7,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
+
     private final JwtAuthenticationInterceptor jwtAuthenticationInterceptor;
 
     public WebConfig(JwtAuthenticationInterceptor jwtAuthenticationInterceptor) {
@@ -30,13 +31,23 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(jwtAuthenticationInterceptor)
                 .addPathPatterns(
-                        "/api/v1/cart/**",
-                        "/api/v1/orders/**",
-                        "/api/v1/users/**",
-                        "/api/v1/admin/**",
-                        "/api/v1/secure/**",
-                        "/api/v1/statistics/**",
-                        "/api/v1/security/**"
+                        "/api/cart/**",
+                        "/api/orders/**",
+                        "/api/users/**",
+                        "/api/admin/**",
+                        "/api/secure/**",
+                        "/api/statistics/**",
+                        "/api/security/**",
+                        "/api/books/**"
+                )
+                .excludePathPatterns(
+                        // 公开接口：不需要登录
+                        "GET /api/books",
+                        "GET /api/books/*",
+                        "/api/auth/**",
+                        "/api/security/**",
+                        "/api/assistant/**",
+                        "/api/shopping-agent/**"
                 );
     }
 }

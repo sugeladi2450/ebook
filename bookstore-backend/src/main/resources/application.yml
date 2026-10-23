@@ -17,6 +17,10 @@ spring:
     open-in-view: false
     show-sql: true
 
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
   base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
@@ -26,3 +30,6 @@ deepseek:
 assistant:
   competitor:
     timeout-ms: ${COMPETITOR_TIMEOUT_MS:800}
+
+embedding:
+  model-dir: ${EMBEDDING_MODEL_DIR:../.models/bge-small-zh-v1.5}

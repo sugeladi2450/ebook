@@ -11,6 +11,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
 public class JwtAuthenticationInterceptor implements HandlerInterceptor {
+
     private static final String BEARER_PREFIX = "Bearer ";
     public static final String CURRENT_USER_ATTR = "CURRENT_JWT_USER";
 
@@ -22,6 +23,19 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        // 放行 OPTIONS 预检请求（CORS 跨域）
+        if ("OPTIONS".equals(request.getMethod())) {
+            return true;
+        }
+
+        String path = request.getRequestURI();
+        String method = request.getMethod();
+
+        // 公开接口：不需要登录
+        if (isPublicEndpoint(method, path)) {
+            return true;
+        }
+
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
             writeUnauthorized(response, "缺少或格式错误的 Authorization 头，需要 Bearer Token");
@@ -36,7 +50,47 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
 
         JwtTokenProvider.JwtUser user = jwtTokenProvider.parseToken(token);
         request.setAttribute(CURRENT_USER_ATTR, user);
+
+        // 图书写操作需要管理员角色
+        if (isBookWriteOperation(method, path) && !"ADMIN".equals(user.role())) {
+            writeForbidden(response, "只有管理员可以执行此操作");
+            return false;
+        }
+
         return true;
+    }
+
+    /**
+     * 判断是否是公开接口（不需要登录）
+     */
+    private boolean isPublicEndpoint(String method, String path) {
+        // 登录注册接口
+        if (path.startsWith("/api/auth/")) {
+            return true;
+        }
+        // 安全公钥接口
+        if (path.startsWith("/api/security/")) {
+            return true;
+        }
+        // 客服助手和导购 Agent 接口（公开）
+        if (path.startsWith("/api/assistant/") || path.startsWith("/api/shopping-agent/")) {
+            return true;
+        }
+        // 图书浏览：GET 请求是公开的
+        if ("GET".equals(method) && path.startsWith("/api/books")) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 判断是否是图书写操作（需要管理员权限）
+     */
+    private boolean isBookWriteOperation(String method, String path) {
+        if (!path.startsWith("/api/books")) {
+            return false;
+        }
+        return "POST".equals(method) || "PUT".equals(method) || "DELETE".equals(method) || "PATCH".equals(method);
     }
 
     private void writeUnauthorized(HttpServletResponse response, String message) throws Exception {
@@ -44,5 +98,12 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write("{\"success\":false,\"error\":\"UNAUTHORIZED\",\"message\":\"" + message + "\"}");
+    }
+
+    private void writeForbidden(HttpServletResponse response, String message) throws Exception {
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"success\":false,\"error\":\"FORBIDDEN\",\"message\":\"" + message + "\"}");
     }
 }

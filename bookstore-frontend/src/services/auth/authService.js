@@ -1,11 +1,28 @@
-import { requestJson } from "../apiClient";
+﻿import { requestJson } from "../apiClient";
 
 const CURRENT_USER_KEY = "bookstore.currentUser";
+const TOKEN_KEY = "bookstore.token";
 let passwordPublicKeyPromise;
 
 export function getCurrentUser() {
-  const rawUser = window.localStorage.getItem(CURRENT_USER_KEY);
-  return rawUser ? JSON.parse(rawUser) : null;
+  try {
+    const rawUser = window.localStorage.getItem(CURRENT_USER_KEY);
+    return rawUser ? JSON.parse(rawUser) : null;
+  } catch {
+    // localStorage 数据损坏时，清除无效数据并返回 null
+    window.localStorage.removeItem(CURRENT_USER_KEY);
+    window.localStorage.removeItem(TOKEN_KEY);
+    return null;
+  }
+}
+
+export function getToken() {
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function saveAuth(token, user) {
+  window.localStorage.setItem(TOKEN_KEY, token);
+  window.localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
 }
 
 export function saveCurrentUser(user) {
@@ -14,24 +31,25 @@ export function saveCurrentUser(user) {
 
 export function clearCurrentUser() {
   window.localStorage.removeItem(CURRENT_USER_KEY);
+  window.localStorage.removeItem(TOKEN_KEY);
 }
 
 export async function loginUser(username, password) {
-  return requestJson("/api/v1/users/login", {
+  return requestJson("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ username, password }),
   });
 }
 
 export async function registerUser(username, password, confirmPassword, email) {
-  return requestJson("/api/v1/users/register", {
+  return requestJson("/api/auth/register", {
     method: "POST",
     body: JSON.stringify({ username, password, confirmPassword, email }),
   });
 }
 
 export async function updateUserProfile(userId, values) {
-  return requestJson(`/api/v1/users/${encodeURIComponent(userId)}`, {
+  return requestJson(`/api/users/${encodeURIComponent(userId)}`, {
     method: "PUT",
     body: JSON.stringify({
       username: values.username?.trim(),
@@ -49,7 +67,7 @@ export async function changePassword(userId, values) {
     encryptPassword(values.confirmPassword),
   ]);
 
-  return requestJson(`/api/v1/users/${encodeURIComponent(userId)}/password`, {
+  return requestJson(`/api/users/${encodeURIComponent(userId)}/password`, {
     method: "PUT",
     body: JSON.stringify({
       encryptedCurrentPassword,
@@ -75,7 +93,7 @@ async function getPasswordPublicKey() {
   }
 
   if (!passwordPublicKeyPromise) {
-    passwordPublicKeyPromise = requestJson("/api/v1/security/password-public-key")
+    passwordPublicKeyPromise = requestJson("/api/security/password-public-key")
       .then(({ publicKey }) => window.crypto.subtle.importKey(
         "spki",
         base64ToArrayBuffer(publicKey),

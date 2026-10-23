@@ -1,12 +1,32 @@
-import { buildBookFromApi, buildBooksFromApi } from "./bookDataService";
+﻿import { buildBookFromApi, buildBooksFromApi } from "./bookDataService";
 import { requestJson } from "../apiClient";
 
+/**
+ * 获取所有图书（不分页）
+ */
 export async function fetchBooks() {
-  const books = await requestJson("/api/v1/books");
+  const result = await requestJson("/api/books?page=1&size=100");
+  // 后端返回分页对象 { items, totalItems, ... }，取出 items 数组
+  const books = Array.isArray(result) ? result : (result.items ?? []);
   return buildBooksFromApi(books);
 }
 
+/**
+ * 分页获取图书列表（支持分类过滤和关键词搜索）
+ */
+export async function fetchBooksPaged(page = 1, size = 10, category = "", keyword = "") {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  params.set("size", String(size));
+  if (category) params.set("category", category);
+  if (keyword) params.set("keyword", keyword);
+  return requestJson(`/api/books?${params.toString()}`);
+}
+
+/**
+ * 根据 ID 获取单本图书详情
+ */
 export async function fetchBookById(bookId) {
-  const book = await requestJson(`/api/v1/book/${encodeURIComponent(bookId)}`);
+  const book = await requestJson(`/api/books/${encodeURIComponent(bookId)}`);
   return buildBookFromApi(book);
 }

@@ -15,11 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 管理员用户管理服务实现：分页查看用户列表、禁用/解禁用户账号。
+ * 权限由 JWT 拦截器统一校验，Service 层不再做 adminId 校验。
  * 只能操作普通顾客，不能禁用或解禁其他管理员账号。
  */
 @Service
 public class AdminUserServiceImpl implements AdminUserService {
-    private static final String ROLE_ADMIN = "ADMIN";
     private static final String ROLE_CUSTOMER = "CUSTOMER";
     private static final String STATUS_ACTIVE = "ACTIVE";
     private static final String STATUS_DISABLED = "DISABLED";
@@ -32,8 +32,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public AdminUserPageResponse getUsers(Long adminId, int page, int size) {
-        ensureAdmin(adminId);
+    public AdminUserPageResponse getUsers(int page, int size) {
         Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         Page<User> users = userRepository.findAllByOrderByIdAsc(pageable);
         return new AdminUserPageResponse(
@@ -47,8 +46,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     @Transactional
-    public AdminUserResponse disableUser(Long adminId, Long userId) {
-        ensureAdmin(adminId);
+    public AdminUserResponse disableUser(Long userId) {
         User user = ensureCustomer(userId);
         user.setStatus(STATUS_DISABLED);
         return AdminUserResponse.from(userRepository.save(user));
@@ -56,22 +54,10 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     @Transactional
-    public AdminUserResponse enableUser(Long adminId, Long userId) {
-        ensureAdmin(adminId);
+    public AdminUserResponse enableUser(Long userId) {
         User user = ensureCustomer(userId);
         user.setStatus(STATUS_ACTIVE);
         return AdminUserResponse.from(userRepository.save(user));
-    }
-
-    private void ensureAdmin(Long adminId) {
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", adminId));
-        if (!ROLE_ADMIN.equals(admin.getRole())) {
-            throw new ForbiddenOperationException("只有管理员可以执行该操作");
-        }
-        if (STATUS_DISABLED.equals(admin.getStatus())) {
-            throw new ForbiddenOperationException("管理员账号已被禁用");
-        }
     }
 
     private User ensureCustomer(Long userId) {

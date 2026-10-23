@@ -8,7 +8,7 @@ function normalizeApiAmount(amount) {
     return 0;
   }
 
-  return numericAmount >= 1000 ? numericAmount / 100 : numericAmount;
+  return numericAmount / 100;
 }
 
 // 构建订单数据：将原始订单数据与图书数据进行结合，生成包含图书对象和格式化价格的订单对象

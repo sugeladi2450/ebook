@@ -1,6 +1,7 @@
 package com.example.bookstore.service;
 
 import com.example.bookstore.dto.response.BookResponse;
+import com.example.bookstore.dto.response.PageResult;
 
 import java.util.List;
 
@@ -14,6 +15,16 @@ public interface BookService {
      * @return 全部图书列表
      */
     List<BookResponse> getAllBooks();
+
+    /**
+     * 分页获取书目列表（支持分类过滤和关键词搜索）
+     * @param page 页码，从 1 开始
+     * @param size 每页条数
+     * @param category 分类过滤
+     * @param keyword 关键词搜索
+     * @return 分页结果
+     */
+    PageResult<BookResponse> getBooksPaged(int page, int size, String category, String keyword);
 
     /**
      * 根据 ID 获取单本图书的详细信息。

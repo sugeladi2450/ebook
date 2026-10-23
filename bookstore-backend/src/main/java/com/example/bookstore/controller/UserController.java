@@ -1,11 +1,15 @@
 package com.example.bookstore.controller;
 
+import com.example.bookstore.config.JwtAuthenticationInterceptor;
 import com.example.bookstore.dto.request.ChangePasswordRequest;
 import com.example.bookstore.dto.request.LoginRequest;
 import com.example.bookstore.dto.request.RegisterUserRequest;
 import com.example.bookstore.dto.request.UpdateUserProfileRequest;
 import com.example.bookstore.dto.response.UserResponse;
+import com.example.bookstore.exception.ForbiddenOperationException;
 import com.example.bookstore.service.UserService;
+import com.example.bookstore.service.auth.JwtTokenProvider;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 用户控制器：处理用户注册、登录、个人信息修改和密码修改请求。
+ * 普通用户只能修改自己的资料，管理员可以修改任何人。
  */
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
 
@@ -41,17 +46,36 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateProfile(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateUserProfileRequest request
+            @Valid @RequestBody UpdateUserProfileRequest request,
+            HttpServletRequest httpRequest
     ) {
+        checkOwnership(id, httpRequest);
         return ResponseEntity.ok(userService.updateProfile(id, request));
     }
 
     @PutMapping("/{id}/password")
     public ResponseEntity<Void> changePassword(
             @PathVariable Long id,
-            @Valid @RequestBody ChangePasswordRequest request
+            @Valid @RequestBody ChangePasswordRequest request,
+            HttpServletRequest httpRequest
     ) {
+        checkOwnership(id, httpRequest);
         userService.changePassword(id, request);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 校验当前用户是否有权操作目标用户：
+     * 普通用户只能操作自己，管理员可以操作任何人。
+     */
+    private void checkOwnership(Long targetUserId, HttpServletRequest request) {
+        JwtTokenProvider.JwtUser currentUser =
+                (JwtTokenProvider.JwtUser) request.getAttribute(JwtAuthenticationInterceptor.CURRENT_USER_ATTR);
+        if (currentUser == null) {
+            throw new ForbiddenOperationException("未登录");
+        }
+        if (!"ADMIN".equals(currentUser.role()) && !currentUser.userId().equals(targetUserId)) {
+            throw new ForbiddenOperationException("只能修改自己的资料");
+        }
     }
 }

@@ -7,7 +7,7 @@ function normalizeApiPrice(price) {
     return 0;
   }
 
-  return numericPrice >= 1000 ? numericPrice / 100 : numericPrice;
+  return numericPrice / 100;
 }
 
 export function buildBookFromApi(rawBook) {

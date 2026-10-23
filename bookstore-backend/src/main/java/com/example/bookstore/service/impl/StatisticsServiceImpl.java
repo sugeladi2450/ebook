@@ -42,15 +42,13 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BookSalesStatResponse> getBookSalesRanking(Long adminId, LocalDate startDate, LocalDate endDate) {
-        ensureAdmin(adminId);
+    public List<BookSalesStatResponse> getBookSalesRanking(LocalDate startDate, LocalDate endDate) {
         return buildBookSalesStats(loadAllOrders(startDate, endDate));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserConsumptionStatResponse> getUserConsumptionRanking(Long adminId, LocalDate startDate, LocalDate endDate) {
-        ensureAdmin(adminId);
+    public List<UserConsumptionStatResponse> getUserConsumptionRanking(LocalDate startDate, LocalDate endDate) {
         Map<Long, UserConsumptionAccumulator> stats = new LinkedHashMap<>();
         for (Order order : loadAllOrders(startDate, endDate)) {
             User user = order.getUser();

@@ -2,7 +2,7 @@ import { Button, Input, message } from "antd";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import usePageTitle from "../../hooks/usePageTitle";
-import { loginUser, saveCurrentUser } from "../../services/auth/authService";
+import { loginUser, saveAuth } from "../../services/auth/authService";
 import { isAdminUser } from "../../utils/userRole";
 
 const initialTouched = {
@@ -50,10 +50,10 @@ export default function LoginPage({ pageData, siteName }) {
     setSubmitting(true);
 
     try {
-      const user = await loginUser(account.trim(), password);
-      saveCurrentUser(user);
+      const response = await loginUser(account.trim(), password);
+      saveAuth(response.token, response.user);
       message.success("登录成功");
-      navigate(isAdminUser(user) ? "/admin/users" : "/profile");
+      navigate(isAdminUser(response.user) ? "/admin/users" : "/profile");
     } catch (error) {
       message.error(error.message || "登录失败");
     } finally {

@@ -29,7 +29,7 @@
 | 层级 | 技术 |
 | --- | --- |
 | 前端 | React 19、React Router 7、Ant Design 6、Vite 7 |
-| 后端 | Java 17、Spring Boot 3.2、Spring Web、Spring Data JPA、Bean Validation |
+| 后端 | Java 21、Spring Boot 3.2、Spring Web、Spring Data JPA、Bean Validation |
 | 数据库 | MySQL |
 | 构建与测试 | npm、Maven Wrapper、JUnit 5、Mockito |
 
@@ -63,7 +63,7 @@ ebook/
 
 请先安装以下软件：
 
-- JDK 17
+- JDK 21 或更高版本
 - MySQL 8.x（或兼容版本）
 - Node.js 20.19+ 或 22.12+
 - npm
@@ -191,7 +191,7 @@ npm run dev
 
 - 前端页面：<http://localhost:5173>
 - 后端服务：<http://localhost:8080>
-- API 根路径：`http://localhost:8080/api/v1`
+- API 根路径：`http://localhost:8080/api`
 
 如果 5173 端口已被占用，Vite 会自动尝试其他端口，请以终端显示的地址为准。
 
@@ -247,16 +247,16 @@ VITE_API_BASE_URL=http://localhost:8080
 
 | 模块 | 基础路径 | 说明 |
 | --- | --- | --- |
-| 用户 | `/api/v1/users` | 注册、登录、资料和密码修改 |
-| 密码安全 | `/api/v1/security` | 获取密码传输加密公钥 |
-| 图书 | `/api/v1/books`、`/api/v1/book/{id}` | 图书列表和详情 |
-| 购物车 | `/api/v1/cart` | 购物车查询、添加和删除 |
-| 地址 | `/api/v1/users/{userId}/addresses` | 收货地址管理 |
-| 订单 | `/api/v1/orders` | 订单查询及结算 |
-| 用户统计 | `/api/v1/statistics` | 个人消费统计 |
-| 管理端 | `/api/v1/admin` | 用户、图书、订单和统计管理 |
-| 智能助手 | `/api/v1/assistant/chat` | 调用模型查询库存和模拟竞品价格 |
-| 导购 Agent | `/api/v1/shopping-agent` | 书目检索、政策 RAG 和 ReAct 执行轨迹 |
+| 认证 | `/api/auth` | 登录、注册 |
+| 用户 | `/api/users` | 资料和密码修改 |
+| 密码安全 | `/api/security` | 获取密码传输加密公钥 |
+| 图书 | `/api/books` | 图书列表、详情、增删改 |
+| 购物车 | `/api/cart` | 购物车查询、添加和删除 |
+| 地址 | `/api/users/{userId}/addresses` | 收货地址管理 |
+| 订单 | `/api/orders` | 订单查询及结算 |
+| 用户统计 | `/api/statistics` | 个人消费统计 |
+| 智能助手 | `/api/assistant/chat` | 调用模型查询库存和模拟竞品价格 |
+| 导购 Agent | `/api/shopping-agent` | 书目检索、政策 RAG 和 ReAct 执行轨迹 |
 
 ## AI 智能助手配置
 

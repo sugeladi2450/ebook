@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 安全控制器：提供 RSA 公钥，供前端加密敏感数据（如密码）后传输。
  */
 @RestController
-@RequestMapping("/api/v1/security")
+@RequestMapping("/api/security")
 public class SecurityController {
     private final PasswordCipherService passwordCipherService;
 

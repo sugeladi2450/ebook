@@ -14,21 +14,21 @@ public interface StatisticsService {
 
     /**
      * 统计指定时间范围内各图书的销量，按销量降序排列，形成热销榜。
-     * @param adminId 管理员用户ID（用于权限校验）
+     * 权限由 JWT 拦截器统一校验，Service 层不再接收 adminId 参数。
      * @param startDate 统计起始日期（含），null 表示不限
      * @param endDate 统计结束日期（含），null 表示不限
      * @return 按销量降序排列的图书销售统计列表
      */
-    List<BookSalesStatResponse> getBookSalesRanking(Long adminId, LocalDate startDate, LocalDate endDate);
+    List<BookSalesStatResponse> getBookSalesRanking(LocalDate startDate, LocalDate endDate);
 
     /**
      * 统计指定时间范围内每个用户的累计消费情况，按购书总金额降序排列，形成消费榜。
-     * @param adminId 管理员用户ID（用于权限校验）
+     * 权限由 JWT 拦截器统一校验，Service 层不再接收 adminId 参数。
      * @param startDate 统计起始日期（含），null 表示不限
      * @param endDate 统计结束日期（含），null 表示不限
      * @return 按消费总额降序排列的用户消费统计列表
      */
-    List<UserConsumptionStatResponse> getUserConsumptionRanking(Long adminId, LocalDate startDate, LocalDate endDate);
+    List<UserConsumptionStatResponse> getUserConsumptionRanking(LocalDate startDate, LocalDate endDate);
 
     /**
      * 统计指定用户在指定时间范围内的购书情况，包括每种书的购买数量和金额汇总。

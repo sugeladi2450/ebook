@@ -47,7 +47,7 @@ export default function AdminBooksPage({ siteName }) {
   const loadBooks = useCallback(async (nextKeyword = keyword) => {
     setLoading(true);
     try {
-      const data = await fetchAdminBooks(user.id, nextKeyword.trim());
+      const data = await fetchAdminBooks(nextKeyword.trim());
       setBooks(data ?? []);
     } catch (error) {
       message.error(error.message || "图书列表加载失败");
@@ -55,7 +55,7 @@ export default function AdminBooksPage({ siteName }) {
     } finally {
       setLoading(false);
     }
-  }, [keyword, user.id]);
+  }, [keyword]);
 
   useEffect(() => {
     loadBooks(keyword);
@@ -106,10 +106,10 @@ export default function AdminBooksPage({ siteName }) {
     setSubmitting(true);
     try {
       if (editingBook) {
-        await updateAdminBook(user.id, editingBook.id, values);
+        await updateAdminBook(editingBook.id, values);
         message.success("图书信息已更新");
       } else {
-        await createAdminBook(user.id, values);
+        await createAdminBook(values);
         message.success("图书已添加");
       }
       closeModal();
@@ -124,7 +124,7 @@ export default function AdminBooksPage({ siteName }) {
   async function handleDeleteBook(book) {
     setDeletingBookId(book.id);
     try {
-      await deleteAdminBook(user.id, book.id);
+      await deleteAdminBook(book.id);
       message.success("图书已删除");
       await loadBooks(keyword);
     } catch (error) {

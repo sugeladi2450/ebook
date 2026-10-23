@@ -69,7 +69,7 @@ class JwtAuthenticationInterceptorTest {
 
     @Test
     void shouldPassRequestWithValidToken() throws Exception {
-        String token = tokenProvider.generateToken(1L, "testuser");
+        String token = tokenProvider.generateToken(1L, "testuser", "CUSTOMER");
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
 
         boolean result = interceptor.preHandle(request, response, new Object());
@@ -77,7 +77,7 @@ class JwtAuthenticationInterceptorTest {
         assertThat(result).isTrue();
         org.mockito.Mockito.verify(request).setAttribute(
                 JwtAuthenticationInterceptor.CURRENT_USER_ATTR,
-                new JwtTokenProvider.JwtUser(1L, "testuser")
+                new JwtTokenProvider.JwtUser(1L, "testuser", "CUSTOMER")
         );
     }
 }

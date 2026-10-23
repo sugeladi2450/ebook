@@ -1,4 +1,4 @@
-import { requestJson } from "../apiClient";
+﻿import { requestJson } from "../apiClient";
 
 function withAdminId(path, adminId, params = {}) {
   const searchParams = new URLSearchParams({
@@ -14,17 +14,17 @@ function withAdminId(path, adminId, params = {}) {
 }
 
 export function fetchAdminUsers(adminId, page = 0, size = 10) {
-  return requestJson(withAdminId("/api/v1/admin/users", adminId, { page, size }));
+  return requestJson(withAdminId("/api/admin/users", adminId, { page, size }));
 }
 
 export function disableAdminUser(adminId, userId) {
-  return requestJson(withAdminId(`/api/v1/admin/users/${encodeURIComponent(userId)}/disable`, adminId), {
+  return requestJson(withAdminId(`/api/admin/users/${encodeURIComponent(userId)}/disable`, adminId), {
     method: "PUT",
   });
 }
 
 export function enableAdminUser(adminId, userId) {
-  return requestJson(withAdminId(`/api/v1/admin/users/${encodeURIComponent(userId)}/enable`, adminId), {
+  return requestJson(withAdminId(`/api/admin/users/${encodeURIComponent(userId)}/enable`, adminId), {
     method: "PUT",
   });
 }

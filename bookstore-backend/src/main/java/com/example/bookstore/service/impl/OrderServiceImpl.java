@@ -73,8 +73,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderResponse> getAdminOrders(Long adminId, LocalDate startDate, LocalDate endDate, String bookName) {
-        ensureAdmin(adminId);
+    public List<OrderResponse> getAdminOrders(LocalDate startDate, LocalDate endDate, String bookName) {
         return orderRepository.searchAllOrders(
                         toStartAt(startDate),
                         toEndBefore(endDate),
@@ -105,11 +104,13 @@ public class OrderServiceImpl implements OrderService {
         for (CartItem cartItem : cartItems) {
             int number = cartItem.getNumber() == null ? 1 : cartItem.getNumber();
             int price = cartItem.getBook().getPrice() == null ? 0 : cartItem.getBook().getPrice();
-            int currentStock = cartItem.getBook().getStock() == null ? 0 : cartItem.getBook().getStock();
-            if (currentStock < number) {
+
+            // 原子扣减库存（防止超卖）：WHERE stock >= number，只有库存足够时才扣减
+            int affectedRows = bookRepository.deductStock(cartItem.getBook().getId(), number);
+            if (affectedRows == 0) {
                 throw new ForbiddenOperationException("《" + cartItem.getBook().getTitle() + "》库存不足");
             }
-            cartItem.getBook().setStock(currentStock - number);
+
             amount += (long) price * number;
 
             OrderItem orderItem = new OrderItem();
@@ -134,12 +135,12 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Book", request.bookId()));
         int number = request.number() == null ? 1 : request.number();
         int price = book.getPrice() == null ? 0 : book.getPrice();
-        int currentStock = book.getStock() == null ? 0 : book.getStock();
-        if (currentStock < number) {
+
+        // 原子扣减库存（防止超卖）：WHERE stock >= number，只有库存足够时才扣减
+        int affectedRows = bookRepository.deductStock(book.getId(), number);
+        if (affectedRows == 0) {
             throw new ForbiddenOperationException("《" + book.getTitle() + "》库存不足");
         }
-
-        book.setStock(currentStock - number);
 
         Order order = new Order();
         order.setUser(user);
