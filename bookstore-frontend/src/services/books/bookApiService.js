@@ -6,8 +6,9 @@ import { requestJson } from "../apiClient";
  */
 export async function fetchBooks() {
   const result = await requestJson("/api/books?page=1&size=100");
-  // 后端返回分页对象 { items, totalItems, ... }，取出 items 数组
-  const books = Array.isArray(result) ? result : (result.items ?? []);
+  // 后端返回结构 { data: { items, totalItems, ... }, slow, thread }
+  const pageData = result.data ?? result;
+  const books = Array.isArray(pageData) ? pageData : (pageData.items ?? []);
   return buildBooksFromApi(books);
 }
 

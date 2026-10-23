@@ -77,30 +77,44 @@ public class AdminBookServiceImpl implements AdminBookService {
     }
 
     private void applyRequest(Book book, AdminBookRequest request) {
+        // title和author是必填的，直接更新
         book.setTitle(request.title().trim());
         book.setAuthor(request.author().trim());
-        book.setCover(StringUtils.hasText(request.cover()) ? request.cover().trim() : "");
-        book.setIsbn(StringUtils.hasText(request.isbn()) ? request.isbn().trim() : null);
 
-        // stock 为 null 时：新建图书默认 100，更新图书保留原库存
+        // 可选字段：只更新传了的，没传的保留原值
+        if (StringUtils.hasText(request.cover())) {
+            book.setCover(request.cover().trim());
+        }
+        if (request.isbn() != null) {
+            book.setIsbn(request.isbn().trim());
+        }
         if (request.stock() != null) {
             book.setStock(request.stock());
         } else if (book.getId() == null) {
+            // 新建图书默认库存100
             book.setStock(100);
         }
-
-        // price 为 null 时默认 0
-        book.setPrice(request.price() == null ? 0 : request.price());
-        book.setTag(StringUtils.hasText(request.tag()) ? request.tag().trim() : "图书");
-
-        if (!StringUtils.hasText(book.getListDesc())) {
-            book.setListDesc("暂无简介");
+        if (request.price() != null) {
+            book.setPrice(request.price());
         }
-        if (!StringUtils.hasText(book.getIntro())) {
-            book.setIntro("暂无简介");
+        if (StringUtils.hasText(request.tag())) {
+            book.setTag(request.tag().trim());
+        } else if (book.getId() == null) {
+            // 新建图书默认分类
+            book.setTag("图书");
         }
-        if (!StringUtils.hasText(book.getDescription())) {
-            book.setDescription("暂无简介");
+
+        // 新建图书的简介默认值
+        if (book.getId() == null) {
+            if (!StringUtils.hasText(book.getListDesc())) {
+                book.setListDesc("暂无简介");
+            }
+            if (!StringUtils.hasText(book.getIntro())) {
+                book.setIntro("暂无简介");
+            }
+            if (!StringUtils.hasText(book.getDescription())) {
+                book.setDescription("暂无简介");
+            }
         }
     }
 }
