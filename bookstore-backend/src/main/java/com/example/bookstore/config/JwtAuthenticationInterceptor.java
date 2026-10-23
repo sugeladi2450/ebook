@@ -51,6 +51,12 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
         JwtTokenProvider.JwtUser user = jwtTokenProvider.parseToken(token);
         request.setAttribute(CURRENT_USER_ATTR, user);
 
+        // 管理端接口必须是 ADMIN 角色
+        if (path.startsWith("/api/admin/") && !"ADMIN".equals(user.role())) {
+            writeForbidden(response, "只有管理员才能访问此接口");
+            return false;
+        }
+
         // 图书写操作需要管理员角色
         if (isBookWriteOperation(method, path) && !"ADMIN".equals(user.role())) {
             writeForbidden(response, "只有管理员可以执行此操作");
