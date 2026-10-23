@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
  * 图书浏览控制器：提供面向所有用户的图书列表和详情查询接口。
  */
@@ -29,15 +31,26 @@ public class BookController {
      * @param size 每页条数
      * @param category 分类过滤
      * @param keyword 关键词搜索
+     * @param slow 是否模拟慢速数据库查询（演示虚拟线程用）
      */
     @GetMapping("/books")
-    public ResponseEntity<PageResult<BookResponse>> getBooks(
+    public ResponseEntity<Map<String, Object>> getBooks(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String keyword
-    ) {
-        return ResponseEntity.ok(bookService.getBooksPaged(page, size, category, keyword));
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "false") boolean slow
+    ) throws InterruptedException {
+        // 演示虚拟线程：模拟慢速数据库查询
+        if (slow) {
+            Thread.sleep(300);
+        }
+        PageResult<BookResponse> result = bookService.getBooksPaged(page, size, category, keyword);
+        return ResponseEntity.ok(Map.of(
+                "data", result,
+                "thread", Thread.currentThread().getName(),
+                "slow", slow
+        ));
     }
 
     /**
