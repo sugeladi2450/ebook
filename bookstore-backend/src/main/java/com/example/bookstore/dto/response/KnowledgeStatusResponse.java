@@ -4,6 +4,7 @@ public record KnowledgeStatusResponse(
         String document,
         int chunkCount,
         int embeddingDimension,
-        String status
+        String status,
+        boolean degraded
 ) {
 }

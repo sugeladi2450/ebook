@@ -84,7 +84,13 @@ public class ShoppingAgentService {
             }
 
             for (FunctionCall call : calls) {
-                String resolvedThought = thought.isBlank() ? thoughtSummary(call.name()) : thought;
+                // 多个工具调用时，每个用针对性的摘要，避免thought错位
+                String resolvedThought;
+                if (calls.size() > 1) {
+                    resolvedThought = thoughtSummary(call.name());
+                } else {
+                    resolvedThought = thought.isBlank() ? thoughtSummary(call.name()) : thought;
+                }
                 logger.info("Agent ReAct: step={}, Thought={}", steps.size() + 1, resolvedThought);
                 state = AgentState.ACTION;
                 ToolExecution execution = executeTool(call);

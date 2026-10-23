@@ -46,6 +46,18 @@ public class PolicyRagService {
     public PolicySearchResult search(String query, int requestedTopK) {
         String safeQuery = query == null ? "" : query.trim();
         int topK = Math.max(1, Math.min(requestedTopK, 5));
+        
+        // 模型不可用时，返回降级结果
+        if (!embeddingService.isAvailable()) {
+            return new PolicySearchResult(
+                    safeQuery,
+                    "knowledge/store-policy.txt",
+                    0,
+                    List.of(),
+                    true
+            );
+        }
+        
         double[] queryEmbedding = embeddingService.embed(safeQuery);
         List<PolicyMatch> matches = index.stream()
                 .map(chunk -> new PolicyMatch(
@@ -61,16 +73,28 @@ public class PolicyRagService {
                 safeQuery,
                 "knowledge/store-policy.txt",
                 matches.size(),
-                matches
+                matches,
+                false
         );
     }
 
     public KnowledgeStatusResponse status() {
+        boolean ready = !index.isEmpty();
+        boolean embeddingAvailable = embeddingService.isAvailable();
+        String status;
+        if (!ready) {
+            status = "NOT_READY";
+        } else if (!embeddingAvailable) {
+            status = "DEGRADED";
+        } else {
+            status = "READY";
+        }
         return new KnowledgeStatusResponse(
                 "knowledge/store-policy.txt",
                 index.size(),
                 TextEmbeddingService.DIMENSION,
-                index.isEmpty() ? "NOT_READY" : "READY"
+                status,
+                !embeddingAvailable
         );
     }
 
@@ -148,7 +172,8 @@ public class PolicyRagService {
             String query,
             String source,
             int matchCount,
-            List<PolicyMatch> matches
+            List<PolicyMatch> matches,
+            boolean degraded
     ) {
     }
 }
