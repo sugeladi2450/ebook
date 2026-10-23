@@ -35,6 +35,10 @@ class JwtAuthenticationInterceptorTest {
         interceptor = new JwtAuthenticationInterceptor(tokenProvider);
         responseWriter = new StringWriter();
         when(response.getWriter()).thenReturn(new PrintWriter(responseWriter));
+        // 默认mock请求路径和方法，避免空指针
+        // 用需要登录的路径测试，这样不带token才会被拒绝
+        when(request.getRequestURI()).thenReturn("/api/orders");
+        when(request.getMethod()).thenReturn("GET");
     }
 
     @Test
@@ -79,5 +83,19 @@ class JwtAuthenticationInterceptorTest {
                 JwtAuthenticationInterceptor.CURRENT_USER_ATTR,
                 new JwtTokenProvider.JwtUser(1L, "testuser", "CUSTOMER")
         );
+    }
+
+    @Test
+    void shouldRejectCustomerAccessToAdminEndpoint() throws Exception {
+        // 普通顾客带有效token
+        String token = tokenProvider.generateToken(1L, "testuser", "CUSTOMER");
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
+        // 请求管理端接口
+        when(request.getRequestURI()).thenReturn("/api/admin/users");
+
+        boolean result = interceptor.preHandle(request, response, new Object());
+
+        assertThat(result).isFalse();
+        org.mockito.Mockito.verify(response).setStatus(403);
     }
 }
