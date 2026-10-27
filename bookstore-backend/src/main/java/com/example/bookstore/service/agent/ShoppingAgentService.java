@@ -18,29 +18,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * 【作业3核心】智能导购Agent（ReAct模式实现）
- * 
- * ReAct = Reason + Act，思考和行动交替进行：
- * 循环流程：
- *   Thought（思考）→ Action（调用工具）→ Observation（看结果）→ 再思考 → ...
- * 直到大模型认为信息足够了，输出最终回答。
- * 
- * 两个工具：
- * 1. search_book_catalog：查书目（书名、作者、库存、价格）
- * 2. query_store_policy：查政策（退换货、会员规则）
- * 
- * 最多循环6轮，防止死循环。
- */
 @Service
 public class ShoppingAgentService {
     private static final Logger logger = LoggerFactory.getLogger(ShoppingAgentService.class);
-    /** 最多ReAct循环轮数，防止死循环 */
+    // 最多循环6轮，防止大模型死循环调工具
     private static final int MAX_REACT_ITERATIONS = 6;
-    
-    /**
-     * Agent系统提示词：告诉大模型它是谁、有什么工具、怎么用工具
-     */
+
+    // 系统提示词：告诉大模型它的身份、两个工具怎么用、什么时候该调哪个
     private static final String AGENT_INSTRUCTIONS = """
             你是 E-Book-Store 的中文导购 Agent，采用 ReAct 模式完成任务。
             你有两个工具：search_book_catalog 用于检索真实书目，query_store_policy 用于从 RAG 知识库检索退换货和会员政策。
@@ -75,17 +59,23 @@ public class ShoppingAgentService {
     }
 
     public ShoppingAgentResponse chat(String userMessage) {
+        // 记录每一步Thought/Action/Observation的链路，前端要展示
         List<AgentStepResponse> steps = new ArrayList<>();
+        // 对话历史数组，每次把大模型返回和工具结果都加进去
         ArrayNode conversation = objectMapper.createArrayNode();
         ObjectNode userInput = conversation.addObject();
         userInput.put("role", "user");
         userInput.put("content", userMessage);
         AgentState state = AgentState.THOUGHT;
+        // 第一次请求大模型，把用户问题发过去
         JsonNode response = responsesClient.createResponse(requestWithInput(conversation));
 
         for (int round = 1; round <= MAX_REACT_ITERATIONS; round++) {
+            // 检查大模型响应是否正常完成
             ensureResponseCompleted(response);
+            // 从响应里提取所有要调用的工具请求
             List<FunctionCall> calls = new ArrayList<>(extractFunctionCalls(response));
+            // 大模型没有要调的工具了，说明信息够了，返回最终回答
             if (calls.isEmpty()) {
                 state = AgentState.FINISHED;
                 return new ShoppingAgentResponse(
@@ -96,14 +86,17 @@ public class ShoppingAgentService {
                 );
             }
 
+            // 多个工具同时调用时，先执行查书，再执行查政策
             calls.sort(Comparator.comparingInt(call -> toolPriority(call.name())));
+            // 提取大模型输出的Thought（思考内容）
             String thought = extractThoughtFromResponse(response);
+            // 把大模型这一轮的输出加到对话历史里
             for (JsonNode outputItem : response.path("output")) {
                 conversation.add(outputItem.deepCopy());
             }
 
             for (FunctionCall call : calls) {
-                // 多个工具调用时，每个用针对性的摘要，避免thought错位
+                // 多个工具调用时，每个工具用默认摘要，避免thought错位
                 String resolvedThought;
                 if (calls.size() > 1) {
                     resolvedThought = thoughtSummary(call.name());
@@ -112,6 +105,7 @@ public class ShoppingAgentService {
                 }
                 logger.info("Agent ReAct: step={}, Thought={}", steps.size() + 1, resolvedThought);
                 state = AgentState.ACTION;
+                // 执行对应的本地工具
                 ToolExecution execution = executeTool(call);
                 logger.info(
                         "Agent ReAct: step={}, Action={}, input={}",
@@ -126,6 +120,7 @@ public class ShoppingAgentService {
                         execution.result()
                 );
                 boolean success = execution.result().path("success").asBoolean(false);
+                // 把这一步的Thought/Action/Observation加到展示链路里
                 steps.add(new AgentStepResponse(
                         steps.size() + 1,
                         resolvedThought,
@@ -135,6 +130,7 @@ public class ShoppingAgentService {
                         success ? "SUCCESS" : "ERROR"
                 ));
 
+                // 把工具执行结果作为function_call_output加回对话历史，下一轮发给大模型
                 ObjectNode output = conversation.addObject();
                 output.put("type", "function_call_output");
                 output.put("call_id", call.callId());
@@ -142,14 +138,17 @@ public class ShoppingAgentService {
             }
 
             state = AgentState.THOUGHT;
+            // 带着更新后的对话历史，再请求大模型进入下一轮思考
             response = responsesClient.createResponse(requestWithInput(conversation));
         }
 
+        // 超过最大轮数还没出结果，抛异常防止死循环
         throw new DeepSeekApiException(
                 "导购 Agent 超过最大 ReAct 循环次数，停止状态：" + state.name()
         );
     }
 
+    // 构造发给大模型的请求，带上系统提示词、工具定义、对话历史
     private ObjectNode requestWithInput(ArrayNode conversation) {
         ObjectNode request = objectMapper.createObjectNode();
         request.put("model", model);
@@ -161,6 +160,7 @@ public class ShoppingAgentService {
         return request;
     }
 
+    // 两个工具的Schema定义，发给大模型让它能识别
     private ArrayNode toolDefinitions() {
         ArrayNode tools = objectMapper.createArrayNode();
         tools.add(searchCatalogTool());
@@ -198,6 +198,7 @@ public class ShoppingAgentService {
         );
     }
 
+    // 统一构造工具的JSON Schema格式
     private ObjectNode functionTool(
             String name,
             String description,
@@ -239,6 +240,7 @@ public class ShoppingAgentService {
         return property;
     }
 
+    // 从大模型响应里提取所有要调用的工具请求
     private List<FunctionCall> extractFunctionCalls(JsonNode response) {
         List<FunctionCall> calls = new ArrayList<>();
         for (JsonNode item : response.path("output")) {
@@ -256,8 +258,10 @@ public class ShoppingAgentService {
         return calls;
     }
 
+    // 根据工具名，执行对应的本地函数
     private ToolExecution executeTool(FunctionCall call) {
         JsonNode arguments;
+        // 工具参数不是合法JSON，直接返回错误
         try {
             arguments = objectMapper.readTree(call.arguments());
         } catch (JsonProcessingException exception) {
@@ -270,6 +274,7 @@ public class ShoppingAgentService {
         try {
             ObjectNode result = objectMapper.createObjectNode();
             result.put("success", true);
+            // 分发工具：查书走CatalogSearchService，查政策走PolicyRagService
             switch (call.name()) {
                 case "search_book_catalog" -> result.set(
                         "data",
@@ -294,6 +299,7 @@ public class ShoppingAgentService {
             }
             return new ToolExecution(arguments, result);
         } catch (RuntimeException exception) {
+            // 工具执行出错，返回结构化错误给大模型，让它自己纠错
             return new ToolExecution(
                     arguments,
                     toolError("TOOL_EXECUTION_FAILED", exception.getMessage())
@@ -301,6 +307,7 @@ public class ShoppingAgentService {
         }
     }
 
+    // 构造工具错误的统一返回格式
     private ObjectNode toolError(String code, String message) {
         return objectMapper.createObjectNode()
                 .put("success", false)
@@ -308,6 +315,7 @@ public class ShoppingAgentService {
                 .put("message", message == null ? "工具执行失败" : message);
     }
 
+    // 大模型没输出Thought时，用默认摘要代替
     private String thoughtSummary(String toolName) {
         return switch (toolName) {
             case "search_book_catalog" -> "用户需要图书推荐或书目信息，先检索真实书目目录。";
@@ -316,10 +324,12 @@ public class ShoppingAgentService {
         };
     }
 
+    // 多个工具时，查书优先执行
     private int toolPriority(String toolName) {
         return "search_book_catalog".equals(toolName) ? 0 : 1;
     }
 
+    // 在模型的回复里翻找，把所有“要调用工具的请求（function_call）”挑出来，提取出调用的 ID、工具名和参数。如果发现模型给的 ID 或名字是空的，直接报错
     private String extractFinalText(JsonNode response) {
         String directText = response.path("output_text").asText();
         if (!directText.isBlank()) {
@@ -345,6 +355,7 @@ public class ShoppingAgentService {
         return text.toString();
     }
 
+    // 从大模型响应里提取它输出的Thought思考内容
     private String extractThoughtFromResponse(JsonNode response) {
         StringBuilder thought = new StringBuilder();
         for (JsonNode item : response.path("output")) {
@@ -363,6 +374,7 @@ public class ShoppingAgentService {
         return thought.toString().trim();
     }
 
+    // 检查大模型响应状态是不是正常完成
     private void ensureResponseCompleted(JsonNode response) {
         String status = response.path("status").asText("completed");
         if (!"completed".equals(status)) {
@@ -370,6 +382,7 @@ public class ShoppingAgentService {
         }
     }
 
+    // ReAct循环的状态：思考→行动→观察→结束
     private enum AgentState {
         THOUGHT,
         ACTION,

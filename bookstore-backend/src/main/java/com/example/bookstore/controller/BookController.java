@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 【作业1核心】图书浏览RESTful API
+ * 图书浏览RESTful API
  * 
  * 符合RESTful规范的接口设计：
  * - GET /api/books：获取图书列表（支持分页、分类过滤、关键词搜索）
  * - GET /api/books/{id}：查看单本图书详情
  * 
  * 这些接口是公开的，不需要登录就能访问。
- * 另外加了slow参数用来演示虚拟线程（作业4）。
+ * 另外加了slow参数用来演示虚拟线程效果。
  */
 @RestController
 @RequestMapping("/api")
@@ -53,9 +53,13 @@ public class BookController {
             Thread.sleep(300);
         }
         PageResult<BookResponse> result = bookService.getBooksPaged(page, size, category, keyword);
+        Thread current = Thread.currentThread();
         return ResponseEntity.ok(Map.of(
                 "data", result,
-                "thread", Thread.currentThread().getName(),
+                // 当前处理请求的线程名与线程类型，用来直观验证虚拟线程是否生效
+                "thread", current.getName(),
+                // true = 虚拟线程（Java 21+）；若关闭 spring.threads.virtual.enabled 会变成 false
+                "virtual", current.isVirtual(),
                 "slow", slow
         ));
     }

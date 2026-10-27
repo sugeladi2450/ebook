@@ -20,6 +20,8 @@ import java.util.List;
 public class AssistantService {
     private static final Logger logger = LoggerFactory.getLogger(AssistantService.class);
     private static final int MAX_TOOL_ROUNDS = 4;
+    
+    /** 系统提示词 */
     private static final String ASSISTANT_INSTRUCTIONS = """
             你是 E-Book-Store 的中文客服助手。
             用户询问本店库存时必须调用 check_inventory，不得猜测库存。
@@ -49,25 +51,39 @@ public class AssistantService {
         this.model = model;
     }
 
+    /**
+     * 客服对话主入口
+     */
     public AssistantChatResponse chat(String userMessage) {
+        // 准备一个 traces 列表，专门记录 Agent 调用了哪些工具、传了什么参数、结果是什么，最后要返回给前端展示
         List<ToolCallTraceResponse> traces = new ArrayList<>();
         ArrayNode conversation = objectMapper.createArrayNode();
+        
+        // 把用户消息加到对话历史
         ObjectNode userInput = conversation.addObject();
         userInput.put("role", "user");
         userInput.put("content", userMessage);
+        
+        // 第一次请求大模型
         JsonNode response = responsesClient.createResponse(requestWithInput(conversation));
 
+        // 循环：大模型要工具就执行，直到它不要了，最多执行 4 次
         for (int round = 0; round < MAX_TOOL_ROUNDS; round++) {
+            // 看大模型这次返回是不是正常结束了
             ensureResponseCompleted(response);
+            // 看看大模型这次回复里，有没有要求调用工具
             List<FunctionCall> calls = extractFunctionCalls(response);
+            // 如果没有要求调工具，说明大模型已经想好怎么回答了，直接把最终文本和工具调用轨迹打包返回，对话结束
             if (calls.isEmpty()) {
                 return new AssistantChatResponse(extractFinalText(response), List.copyOf(traces));
             }
 
+            // 把大模型这次的输出加到对话历史里
             for (JsonNode outputItem : response.path("output")) {
                 conversation.add(outputItem.deepCopy());
             }
 
+            // 遍历大模型要调的工具，调用 executeTool 去真正执行。把执行结果（比如查到库存 5 本，或者超时了）记录下来放入 traces
             for (FunctionCall call : calls) {
                 ToolExecution execution = executeTool(call);
                 traces.add(new ToolCallTraceResponse(
@@ -84,18 +100,21 @@ public class AssistantService {
                         execution.result()
                 );
 
+                // 把工具的返回结果，包装成大模型能看懂的 function_call_output 格式，追加到对话历史里
                 ObjectNode output = conversation.addObject();
                 output.put("type", "function_call_output");
                 output.put("call_id", call.callId());
                 output.put("output", execution.result().toString());
             }
 
+            // 带着更新后的对话历史（包含了用户提问、大模型调工具的要求、工具返回的真实数据），再次去问大模型
             response = responsesClient.createResponse(requestWithInput(conversation));
         }
 
         throw new DeepSeekApiException("模型连续请求工具次数过多，已停止本次对话");
     }
 
+    // 负责把对话历史、系统提示词、工具定义打包成 HTTP 请求发给大模型。
     private ObjectNode requestWithInput(ArrayNode conversation) {
         ObjectNode request = baseRequest();
         request.set("input", conversation.deepCopy());
@@ -112,6 +131,7 @@ public class AssistantService {
         return request;
     }
 
+    // 定义可用的工具列表，包括每个工具的名称、描述和参数要求
     private ArrayNode toolDefinitions() {
         ArrayNode tools = objectMapper.createArrayNode();
         tools.add(functionTool(
@@ -125,6 +145,7 @@ public class AssistantService {
         return tools;
     }
 
+    // 创建一个工具定义对象，包括工具名称、描述和参数要求
     private ObjectNode functionTool(String name, String description) {
         ObjectNode isbn = objectMapper.createObjectNode();
         isbn.put("type", "string");
@@ -149,6 +170,7 @@ public class AssistantService {
         return tool;
     }
 
+    // 从大模型的响应中提取出所有的工具调用信息，返回一个 FunctionCall 列表
     private List<FunctionCall> extractFunctionCalls(JsonNode response) {
         List<FunctionCall> calls = new ArrayList<>();
         for (JsonNode item : response.path("output")) {
@@ -168,6 +190,7 @@ public class AssistantService {
 
     private ToolExecution executeTool(FunctionCall call) {
         JsonNode arguments;
+        // 尝试将工具调用参数解析为 JSON，如果失败则返回一个错误结果
         try {
             arguments = objectMapper.readTree(call.arguments());
         } catch (JsonProcessingException exception) {
@@ -179,6 +202,7 @@ public class AssistantService {
             return new ToolExecution(objectMapper.createObjectNode(), malformed);
         }
 
+        // 看大模型要调哪个工具。调 check_inventory 就去查库存，调 get_competitor_price 就去查竞品。如果调了一个没定义的工具，返回错误
         String isbn = arguments.path("isbn").asText("");
         JsonNode result = switch (call.name()) {
             case "check_inventory" -> skillService.check_inventory(isbn);
@@ -200,6 +224,13 @@ public class AssistantService {
                 .put("retriable", retriable);
     }
 
+    /**
+     * 从DeepSeek接口返回的Json节点中，提取最终展示给用户的回答文本
+     * 优先读取顶层 output_text；为空时，遍历output数组下type=message的节点，拼接output_text或refusal内容
+     * @param response 接口返回的根JsonNode
+     * @return 拼接完成的回答文本
+     * @throws DeepSeekApiException 无法提取到有效回答文本时抛出异常
+     */
     private String extractFinalText(JsonNode response) {
         String directText = response.path("output_text").asText();
         if (!directText.isBlank()) {
@@ -237,6 +268,7 @@ public class AssistantService {
         target.append(value);
     }
 
+    // 检查大模型这次请求是不是真的“完成”了。如果返回的状态不是 completed（比如触发了长度限制，或者遇到了内容审核），直接抛出异常
     private void ensureResponseCompleted(JsonNode response) {
         String status = response.path("status").asText("completed");
         if (!"completed".equals(status)) {

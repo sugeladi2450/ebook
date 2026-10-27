@@ -35,15 +35,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/orders/**",
                         "/api/users/**",
                         "/api/admin/**",
-                        "/api/secure/**",
                         "/api/statistics/**",
-                        "/api/security/**",
                         "/api/books/**"
                 )
                 .excludePathPatterns(
-                        // 公开接口：不需要登录
-                        "GET /api/books",
-                        "GET /api/books/*",
                         "/api/auth/**",
                         "/api/security/**",
                         "/api/assistant/**",

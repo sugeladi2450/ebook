@@ -48,6 +48,22 @@
             "required": false,
             "schema": { "type": "string", "minLength": 1, "maxLength": 64 },
             "example": "计算机"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "关键词搜索，匹配书名、作者或标签",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 64 },
+            "example": "Java"
+          },
+          {
+            "name": "slow",
+            "in": "query",
+            "description": "是否模拟慢速数据库查询（演示虚拟线程用，默认false）",
+            "required": false,
+            "schema": { "type": "boolean", "default": false },
+            "example": false
           }
         ],
         "responses": {
@@ -55,26 +71,30 @@
             "description": "成功获取图书列表",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/BookPage" },
+                "schema": { "$ref": "#/components/schemas/BookListResponse" },
                 "example": {
-                  "items": [
-                    {
-                      "id": 1,
-                      "title": "深入理解计算机系统",
-                      "author": "Randal E. Bryant",
-                      "isbn": "9787111544937",
-                      "tag": "计算机",
-                      "price": 13900,
-                      "stock": 25,
-                      "cover": "https://example.com/images/books/1.jpg",
-                      "description": "介绍计算机系统的核心概念。",
-                      "sales": 120
-                    }
-                  ],
-                  "totalItems": 1,
-                  "totalPages": 1,
-                  "currentPage": 1,
-                  "pageSize": 20
+                  "data": {
+                    "items": [
+                      {
+                        "id": 1,
+                        "title": "深入理解计算机系统",
+                        "author": "Randal E. Bryant",
+                        "isbn": "9787111544937",
+                        "tag": "计算机",
+                        "price": 13900,
+                        "stock": 25,
+                        "cover": "https://example.com/images/books/1.jpg",
+                        "description": "介绍计算机系统的核心概念。",
+                        "sales": 120
+                      }
+                    ],
+                    "totalItems": 1,
+                    "totalPages": 1,
+                    "currentPage": 1,
+                    "pageSize": 20
+                  },
+                  "thread": "virtual-27",
+                  "slow": false
                 }
               }
             }
@@ -190,7 +210,7 @@
         }
       }
     },
-    "/api/books/{bookId}": {
+    "/api/books/{id}": {
       "get": {
         "tags": ["Books"],
         "summary": "查看单本书详情",
@@ -198,7 +218,7 @@
         "operationId": "getBookById",
         "parameters": [
           {
-            "name": "bookId",
+            "name": "id",
             "in": "path",
             "description": "图书 ID",
             "required": true,
@@ -253,7 +273,7 @@
         }
       }
     },
-    "/api/books/{bookId}/stock": {
+    "/api/books/{id}/stock": {
       "patch": {
         "tags": ["Books"],
         "summary": "更新图书库存",
@@ -261,7 +281,7 @@
         "operationId": "updateBookStock",
         "parameters": [
           {
-            "name": "bookId",
+            "name": "id",
             "in": "path",
             "description": "需要更新库存的图书 ID",
             "required": true,
@@ -361,6 +381,16 @@
           "totalPages": { "type": "integer", "format": "int32", "minimum": 0, "description": "总页数", "example": 3 },
           "currentPage": { "type": "integer", "format": "int32", "minimum": 1, "description": "当前页码，从 1 开始", "example": 1 },
           "pageSize": { "type": "integer", "format": "int32", "minimum": 1, "maximum": 100, "description": "每页图书数量", "example": 20 }
+        }
+      },
+      "BookListResponse": {
+        "type": "object",
+        "description": "图书列表接口返回（包含虚拟线程演示字段）",
+        "required": ["data", "thread", "slow"],
+        "properties": {
+          "data": { "$ref": "#/components/schemas/BookPage" },
+          "thread": { "type": "string", "description": "处理请求的线程名称（演示虚拟线程用）", "example": "virtual-27" },
+          "slow": { "type": "boolean", "description": "是否模拟了慢速数据库查询", "example": false }
         }
       },
       "CreateBookRequest": {

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 【作业1核心】管理员图书管理RESTful API（增删改查）
+ * 管理员图书管理RESTful API（增删改查）
  * 
  * 接口列表：
  * - GET /api/books/admin：管理员查看所有图书列表

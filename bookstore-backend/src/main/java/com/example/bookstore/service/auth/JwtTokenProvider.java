@@ -11,16 +11,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
-/**
- * 【作业4核心】JWT Token生成与验证服务
- * 
- * 无状态认证原理：
- * - 登录成功后，服务器用密钥签发一个JWT Token给客户端
- * - Token里存了用户ID、用户名、角色，还有过期时间
- * - 客户端每次请求都带着这个Token
- * - 服务器不用存Session，只要用同一个密钥验证Token签名对不对就行
- * - 验签通过就知道你是谁、是什么角色
- */
 @Service
 public class JwtTokenProvider {
 
@@ -31,22 +21,20 @@ public class JwtTokenProvider {
             @Value("${jwt.secret:}") String secret,
             @Value("${jwt.expiration-ms:86400000}") long expirationMs
     ) {
+        // 启动时校验JWT密钥是否配置，没配置直接启动失败，防止裸奔
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException("jwt.secret 未配置，请设置 JWT_SECRET 环境变量");
         }
+        // 用密钥字符串生成HS256签名密钥
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.expirationMs = expirationMs;
     }
 
-    /**
-     * 生成 JWT Token
-     * @param userId 用户 ID
-     * @param username 用户名
-     * @param role 角色（ADMIN / CUSTOMER）
-     */
+    // 登录成功后生成Token，把用户ID、角色塞进claim里
     public String generateToken(Long userId, String username, String role) {
         Date now = new Date();
+        // 过期时间 = 当前时间 + 配置的有效期
         Date expiry = new Date(now.getTime() + expirationMs);
         return Jwts.builder()
                 .subject(username)
@@ -58,6 +46,7 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    // 校验签名并解析Token里的用户信息，签名不对会直接抛异常
     public JwtUser parseToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)
@@ -70,6 +59,7 @@ public class JwtTokenProvider {
         return new JwtUser(userId, username, role);
     }
 
+    // 对外暴露的校验方法，解析失败就返回false
     public boolean validateToken(String token) {
         try {
             parseToken(token);
@@ -79,9 +69,7 @@ public class JwtTokenProvider {
         }
     }
 
-    /**
-     * JWT 用户信息
-     */
+    // 从Token里解出来的用户信息，存在请求上下文里用
     public record JwtUser(Long userId, String username, String role) {
     }
 }

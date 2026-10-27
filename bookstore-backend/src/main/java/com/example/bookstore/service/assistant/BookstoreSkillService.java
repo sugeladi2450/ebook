@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 @Service
 public class BookstoreSkillService {
     private static final Pattern ISBN_PATTERN = Pattern.compile("^[0-9]{5,13}$");
+    /** 专门用来演示超时的ISBN */
     private static final String TIMEOUT_DEMO_ISBN = "00000";
 
     private final BookRepository bookRepository;
@@ -33,13 +34,20 @@ public class BookstoreSkillService {
         this.competitorTimeoutMs = competitorTimeoutMs;
     }
 
+    /**
+     * 查本店库存
+     */
     public ObjectNode check_inventory(String isbn) {
+        // 清理ISBN格式：去掉空格和横杠
         String normalizedIsbn = normalizeIsbn(isbn);
+        
+        // 校验ISBN格式（5-13位数字）
         ObjectNode validationError = validateIsbn(normalizedIsbn);
         if (validationError != null) {
             return validationError;
         }
 
+        // 去数据库查这本书
         Optional<Book> book = bookRepository.findFirstByIsbn(normalizedIsbn);
         if (book.isEmpty()) {
             return objectMapper.createObjectNode()
@@ -61,6 +69,9 @@ public class BookstoreSkillService {
                 .put("message", stock > 0 ? "当前有库存" : "当前无库存");
     }
 
+    /**
+     * 查竞争对手价格，异步调用带超时控制
+     */
     public ObjectNode get_competitor_price(String isbn) {
         String normalizedIsbn = normalizeIsbn(isbn);
         ObjectNode validationError = validateIsbn(normalizedIsbn);
@@ -68,13 +79,16 @@ public class BookstoreSkillService {
             return validationError;
         }
 
+        // 异步调用竞品API，不阻塞当前线程
         CompletableFuture<ObjectNode> request = CompletableFuture.supplyAsync(
                 () -> simulateCompetitorApi(normalizedIsbn)
         );
 
         try {
+            // 等待结果，超时时间800ms
             return request.get(competitorTimeoutMs, TimeUnit.MILLISECONDS);
         } catch (TimeoutException exception) {
+            // 超时了，取消请求，返回一个带有 COMPETITOR_API_TIMEOUT 的错误，并标记为 “可重试（true）”
             request.cancel(true);
             return toolError(
                     "COMPETITOR_API_TIMEOUT",
@@ -97,8 +111,12 @@ public class BookstoreSkillService {
         }
     }
 
+    /**
+     * 模拟竞争对手API，带网络延迟
+     */
     private ObjectNode simulateCompetitorApi(String isbn) {
         try {
+            // 如果传入的特制测试 ISBN 是 "00000"，就强行休眠超过超时时间（必超时）；如果是正常 ISBN，就随机休眠几十毫秒
             long delay = TIMEOUT_DEMO_ISBN.equals(isbn)
                     ? competitorTimeoutMs + 250
                     : Math.min(120, Math.max(1, competitorTimeoutMs / 2));
@@ -109,6 +127,7 @@ public class BookstoreSkillService {
         }
 
         Optional<Book> book = bookRepository.findFirstByIsbn(isbn);
+        // 如果本店也没有：返回"竞争对手也没找到该 ISBN"
         if (book.isEmpty()) {
             return objectMapper.createObjectNode()
                     .put("success", true)
@@ -118,11 +137,13 @@ public class BookstoreSkillService {
                     .put("message", "竞争对手也没有找到该 ISBN 的价格信息");
         }
 
+        // 如果查到了：用本地价格作为基准，利用 ISBN 字符串的哈希值算出一个 -5 到 +5 元左右的随机波动值（variationInCents），模拟竞品的定价
         Book value = book.get();
         int localPrice = value.getPrice() == null ? 0 : value.getPrice();
         int variationInCents = (Math.floorMod(isbn.hashCode(), 11) - 5) * 100;
         int competitorPrice = Math.max(100, localPrice + variationInCents);
 
+        // 返回包含竞品名称、价格（单位：分）、币种等信息的 JSON，并打上 simulated: true 的假数据标记。
         return objectMapper.createObjectNode()
                 .put("success", true)
                 .put("found", true)
@@ -139,10 +160,12 @@ public class BookstoreSkillService {
         if (isbn == null) {
             return "";
         }
+        // 把字符串里所有的横杠 - 和所有的空白字符全删掉
         return isbn.replace("-", "").replaceAll("\\s+", "").trim();
     }
 
     private ObjectNode validateIsbn(String isbn) {
+        // 拿正则表达式 ^[0-9]{5,13}$ 去套，看是不是 5 到 13 位的纯数字
         if (!ISBN_PATTERN.matcher(isbn).matches()) {
             return toolError(
                     "INVALID_ISBN",
@@ -153,6 +176,7 @@ public class BookstoreSkillService {
         return null;
     }
 
+    // 专门用来生成标准格式的 JSON 错误对象。包含：是否成功（false）、错误码、错误信息，以及 retriable（是否可重试）
     private ObjectNode toolError(String code, String message, boolean retriable) {
         return objectMapper.createObjectNode()
                 .put("success", false)

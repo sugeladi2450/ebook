@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Paths;
 
 /**
- * 【作业3核心】文本向量化服务（RAG的检索基础）
+ * 文本向量化服务（RAG的检索基础）
  * 
  * 作用：把一段中文文本转成512维的向量，用来计算两段文字的语义相似度。
  * 基于BGE（BAAI General Embedding）中文向量模型，通过DJL + ONNX Runtime本地推理。

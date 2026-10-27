@@ -12,26 +12,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
-/**
- * 【作业3核心】政策知识库RAG检索服务
- * 
- * RAG（Retrieval-Augmented Generation）原理：
- * 1. 初始化：把store-policy.txt政策文档按章节切成9个chunk
- * 2. 每个chunk都用BGE模型算出向量，存起来
- * 3. 用户提问：把问题也算出向量，和每个chunk的向量算余弦相似度
- * 4. 返回相似度最高的前2-3个chunk，作为大模型回答的参考依据
- * 
- * 这样大模型回答政策问题的时候，不是凭空编的，而是基于真实的政策文档内容。
- * 降级策略：向量模型加载失败时，返回degraded=true，不再假装正常检索。
- */
 @Service
 public class PolicyRagService {
 
     private final Resource policyResource;
     private final TextEmbeddingService embeddingService;
-    /** 内存索引：所有政策分块及其向量 */
+    // 内存索引：存所有政策分块和对应的向量，项目启动时加载完
     private volatile List<PolicyChunk> index = List.of();
 
     public PolicyRagService(
@@ -42,25 +29,32 @@ public class PolicyRagService {
         this.embeddingService = embeddingService;
     }
 
+    // 项目启动后自动执行：加载政策文档，切分块，生成向量索引
     @PostConstruct
     public void initialize() {
         try {
+            // 从资源目录读入政策文档全文
             String document = policyResource.getContentAsString(StandardCharsets.UTF_8);
+            // 按章节切分成带向量的分块
             List<PolicyChunk> chunks = chunkDocument(document);
             if (chunks.isEmpty()) {
                 throw new IllegalStateException("政策知识库没有生成任何文本分块");
             }
+            // 不可变集合存索引，运行时只读不修改
             index = List.copyOf(chunks);
         } catch (IOException exception) {
             throw new UncheckedIOException("无法加载退换货与会员政策文档", exception);
         }
     }
 
+    // RAG检索主方法：根据用户问题，返回最相关的政策分块
     public PolicySearchResult search(String query, int requestedTopK) {
+        // 清理查询文本，空值兜底
         String safeQuery = query == null ? "" : query.trim();
+        // topK限制在1-5之间，防止返回太多结果
         int topK = Math.max(1, Math.min(requestedTopK, 5));
-        
-        // 模型不可用时，返回降级结果
+
+        // 向量模型不可用时走降级模式，不假装正常检索
         if (!embeddingService.isAvailable()) {
             return new PolicySearchResult(
                     safeQuery,
@@ -70,8 +64,10 @@ public class PolicyRagService {
                     true
             );
         }
-        
+
+        // 把用户问题向量化
         double[] queryEmbedding = embeddingService.embed(safeQuery);
+        // 遍历所有分块算余弦相似度，按相似度从高到低排序，取前topK个
         List<PolicyMatch> matches = index.stream()
                 .map(chunk -> new PolicyMatch(
                         chunk.id(),
@@ -91,6 +87,7 @@ public class PolicyRagService {
         );
     }
 
+    // 返回知识库当前状态：是否就绪、向量模型是否可用、分块数量
     public KnowledgeStatusResponse status() {
         boolean ready = !index.isEmpty();
         boolean embeddingAvailable = embeddingService.isAvailable();
@@ -111,6 +108,7 @@ public class PolicyRagService {
         );
     }
 
+    // 文档切分方法：按##二级标题把政策文档切成语义分块
     List<PolicyChunk> chunkDocument(String document) {
         List<PolicyChunk> chunks = new ArrayList<>();
         String currentSection = "政策概览";
@@ -119,36 +117,44 @@ public class PolicyRagService {
 
         for (String rawLine : document.split("\\R")) {
             String line = rawLine.trim();
+            // 遇到二级标题：先把上一段内容存成块，更新当前章节名
             if (line.startsWith("## ")) {
                 sequence = addChunk(chunks, sequence, currentSection, paragraph);
                 currentSection = line.substring(3).trim();
                 continue;
             }
+            // 一级标题跳过，不进入分块内容
             if (line.startsWith("# ")) {
                 continue;
             }
+            // 遇到空行：一段内容结束，存成块
             if (line.isBlank()) {
                 sequence = addChunk(chunks, sequence, currentSection, paragraph);
                 continue;
             }
+            // 普通行：拼接到当前段落里
             if (!paragraph.isEmpty()) {
                 paragraph.append(' ');
             }
             paragraph.append(line);
         }
+        // 文档最后一段收尾
         addChunk(chunks, sequence, currentSection, paragraph);
         return chunks;
     }
 
+    // 单个分块处理：生成向量，加入索引，清空段落缓冲
     private int addChunk(
             List<PolicyChunk> chunks,
             int sequence,
             String section,
             StringBuilder paragraph
     ) {
+        // 空段落不生成块
         if (paragraph.isEmpty()) {
             return sequence;
         }
+        // 把章节名和内容拼起来，生成向量
         String content = section + "：" + paragraph;
         chunks.add(new PolicyChunk(
                 "policy-chunk-" + sequence,
@@ -156,15 +162,18 @@ public class PolicyRagService {
                 content,
                 embeddingService.embed(content)
         ));
+        // 清空缓冲，准备存下一段
         paragraph.setLength(0);
         return sequence + 1;
     }
 
+    // 计算查询和分块的余弦相似度，保留4位小数
     private double relevance(String query, double[] queryEmbedding, PolicyChunk chunk) {
         double score = embeddingService.cosineSimilarity(queryEmbedding, chunk.embedding());
         return Math.round(score * 10_000.0) / 10_000.0;
     }
 
+    // 单个政策分块：ID、所属章节、原文内容、对应向量
     record PolicyChunk(
             String id,
             String section,
@@ -173,6 +182,7 @@ public class PolicyRagService {
     ) {
     }
 
+    // 检索结果里的单条匹配项
     public record PolicyMatch(
             String chunkId,
             String section,
@@ -181,6 +191,7 @@ public class PolicyRagService {
     ) {
     }
 
+    // RAG检索返回的完整结果
     public record PolicySearchResult(
             String query,
             String source,
