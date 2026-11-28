@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-27",
+  "guideLinks": {
+    "passed": true,
+    "totalLinks": 97,
+    "guides": [
+      {
+        "assignment": 5,
+        "links": 23,
+        "lineRanges": 21
+      },
+      {
+        "assignment": 6,
+        "links": 25,
+        "lineRanges": 23
+      },
+      {
+        "assignment": 7,
+        "links": 23,
+        "lineRanges": 21
+      },
+      {
+        "assignment": 8,
+        "links": 26,
+        "lineRanges": 23
+      }
+    ]
+  },
+  "integrationPassed": true,
+  "integrationChecks": [
+    "PASS Kafka POST /api/orders 202 + SseEmitter SUCCEEDED + stock -2 + order +1",
+    "PASS terminal SSE replay after completion",
+    "PASS duplicate Kafka delivery creates no second order or deduction",
+    "PASS RuntimeException after inventory RPC and order INSERT automatically rolls back both databases",
+    "PASS status/SSE authorization: 401 without JWT, 403 for another user",
+    "PASS Redis cache: 25 concurrent misses -> 1 database load; 15 missing IDs -> 1 load and null cache",
+    "PASS Spring Cloud Gateway global token bucket 5 req/s produces HTTP 429 under 30-way load",
+    "PASS MySQL 100000 rows + composite index range scan + ICP + covering index"
+  ],
+  "indexPlanRegressionTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "demoScripts": {
+    "assignment5Success": "passed",
+    "assignment5Failure": "passed",
+    "assignment6": "passed",
+    "assignment7": "passed",
+    "assignment8": "passed"
+  },
+  "screenshots": {
+    "restored": 4,
+    "recordDate": "2026-11-20",
+    "newCapture": "unavailable: browser tool failed to write kernel assets"
+  },
+  "testEffects": {
+    "successfulOrdersCreated": 2,
+    "book1StockConsumed": 4,
+    "simulatedFailuresRolledBack": true
+  }
+}

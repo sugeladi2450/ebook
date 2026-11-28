@@ -20,6 +20,13 @@ import java.util.Map;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String,Object>> handleStatus(org.springframework.web.server.ResponseStatusException exception) {
+        return ResponseEntity.status(exception.getStatusCode()).body(Map.of(
+            "success",false,"error",exception.getStatusCode().toString(),
+            "message",exception.getReason()==null?"Request failed":exception.getReason()));
+    }
+
 
     /**
      * 路径不存在（404）

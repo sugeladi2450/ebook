@@ -1,0 +1,64 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: ebook-orders
+  # 订单服务连接订单库。库存服务使用自己的数据源连接库存库。
+  datasource:
+    url: ${COURSE_DB_URL:jdbc:mysql://localhost:3307/ebook_orders?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: root
+    password: ${COURSE_DB_PASSWORD:coursework123}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    # 生产者发送字符串键和 JSON 文本，等待副本确认并启用生产者幂等。
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 15000
+        request.timeout.ms: 10000
+        max.block.ms: 10000
+    # 消费者组分担分区消费，容器按记录处理结果提交偏移量。
+    consumer:
+      group-id: ebook-order-workers
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+# 订单端与库存端使用同一 Seata 事务组，由 AT 数据源代理处理分支事务。
+seata:
+  enabled: true
+  application-id: ebook-orders
+  tx-service-group: ebook_tx_group
+  enable-auto-data-source-proxy: true
+  data-source-proxy-mode: AT
+  service:
+    vgroup-mapping:
+      ebook_tx_group: default
+    grouplist:
+      default: ${SEATA_SERVER:127.0.0.1:8091}
+  registry:
+    type: file
+  config:
+    type: file
+coursework:
+  enabled: true
+  inventory-url: ${INVENTORY_URL:http://localhost:8081}
+  internal-token: ${INTERNAL_TOKEN:coursework-internal-secret}
+  failure-demo-enabled: true
+  processing-delay-ms: 800
+embedding:
+  model-dir: ./disabled-for-coursework

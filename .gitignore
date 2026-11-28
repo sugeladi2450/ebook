@@ -5,3 +5,7 @@ bookstore-backend/target/
 .models/
 .assignment2-package-staging/
 *.zip
+
+.coursework-runtime/
+inventory-service/target/
+gateway-service/target/

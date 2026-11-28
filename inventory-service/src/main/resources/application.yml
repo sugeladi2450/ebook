@@ -1,0 +1,27 @@
+server:
+  port: ${INVENTORY_PORT:8081}
+spring:
+  application:
+    name: ebook-inventory
+  # 库存服务连接库存库，与订单库相互独立，演示中共用一个 MySQL 实例。
+  datasource:
+    url: ${INVENTORY_DB_URL:jdbc:mysql://localhost:3307/ebook_inventory?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: root
+    password: ${COURSE_DB_PASSWORD:coursework123}
+# 库存端使用 AT 数据源代理，接入与订单端相同的 Seata 事务组。
+seata:
+  application-id: ebook-inventory
+  tx-service-group: ebook_tx_group
+  enable-auto-data-source-proxy: true
+  data-source-proxy-mode: AT
+  service:
+    vgroup-mapping:
+      ebook_tx_group: default
+    grouplist:
+      default: ${SEATA_SERVER:127.0.0.1:8091}
+  registry:
+    type: file
+  config:
+    type: file
+coursework:
+  internal-token: ${INTERNAL_TOKEN:coursework-internal-secret}

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: 真实批处理输出结构能分离三条计划，估算行数可大于精确行数
+ok 1 - 真实批处理输出结构能分离三条计划，估算行数可大于精确行数
+  ---
+  duration_ms: 1.7895
+  type: 'test'
+  ...
+# Subtest: 只有 ICP 标记时不能冒充覆盖索引
+ok 2 - 只有 ICP 标记时不能冒充覆盖索引
+  ---
+  duration_ms: 1.6632
+  type: 'test'
+  ...
+# Subtest: Using index 作为独立标记且含空格时可正确识别
+ok 3 - Using index 作为独立标记且含空格时可正确识别
+  ---
+  duration_ms: 0.3476
+  type: 'test'
+  ...
+# Subtest: 没有使用预期复合索引时不能通过
+ok 4 - 没有使用预期复合索引时不能通过
+  ---
+  duration_ms: 0.6921
+  type: 'test'
+  ...
+# Subtest: 缺失对照计划时不能通过
+ok 5 - 缺失对照计划时不能通过
+  ---
+  duration_ms: 0.3643
+  type: 'test'
+  ...
+# Subtest: 精确行数不正确时不能通过
+ok 6 - 精确行数不正确时不能通过
+  ---
+  duration_ms: 0.2275
+  type: 'test'
+  ...
+# Subtest: 支持 Windows 换行且忽略统计和 ANALYZE 文本
+ok 7 - 支持 Windows 换行且忽略统计和 ANALYZE 文本
+  ---
+  duration_ms: 0.1831
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.7406

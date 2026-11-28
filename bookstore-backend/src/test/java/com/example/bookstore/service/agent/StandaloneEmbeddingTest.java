@@ -6,7 +6,7 @@ package com.example.bookstore.service.agent;
  */
 public class StandaloneEmbeddingTest {
     public static void main(String[] args) {
-        TextEmbeddingService service = new TextEmbeddingService();
+        TextEmbeddingService service = new TextEmbeddingService("../.models/bge-small-zh-v1.5");
         service.init();
 
         System.out.println("=== Embedding 维度: " + TextEmbeddingService.DIMENSION + " ===");

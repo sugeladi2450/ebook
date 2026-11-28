@@ -19,6 +19,9 @@ public record BookResponse(
         Integer sales,
         Integer stock
 ) {
+    public BookResponse withTitle(String snapshotTitle) {
+        return new BookResponse(id,snapshotTitle,author,translator,isbn,tag,publishLine,listDesc,intro,intro2,description,price,cover,sales,stock);
+    }
     public static BookResponse from(Book book) {
         return new BookResponse(
                 book.getId(),

@@ -23,6 +23,8 @@ import java.util.List;
 public class AdminBookServiceImpl implements AdminBookService {
 
     private final BookRepository bookRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
 
     public AdminBookServiceImpl(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
@@ -38,23 +40,30 @@ public class AdminBookServiceImpl implements AdminBookService {
     }
 
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="catalog-write",rollbackFor=Exception.class)
     @Transactional
     public BookResponse createBook(AdminBookRequest request) {
         Book book = new Book();
         applyRequest(book, request);
-        return BookResponse.from(bookRepository.save(book));
+        Book saved=bookRepository.saveAndFlush(book);
+        if(inventoryClient!=null) inventoryClient.setStock(saved.getId(),saved.getStock());
+        return BookResponse.from(saved);
     }
 
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="catalog-write",rollbackFor=Exception.class)
     @Transactional
     public BookResponse updateBook(Long bookId, AdminBookRequest request) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new ResourceNotFoundException("Book", bookId));
         applyRequest(book, request);
-        return BookResponse.from(bookRepository.save(book));
+        Book saved=bookRepository.saveAndFlush(book);
+        if(inventoryClient!=null && request.stock()!=null) inventoryClient.setStock(saved.getId(),saved.getStock());
+        return BookResponse.from(saved);
     }
 
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="catalog-write",rollbackFor=Exception.class)
     @Transactional
     public void deleteBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
@@ -68,12 +77,15 @@ public class AdminBookServiceImpl implements AdminBookService {
     }
 
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="catalog-write",rollbackFor=Exception.class)
     @Transactional
     public BookResponse updateStock(Long bookId, int stock) {
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new ResourceNotFoundException("Book", bookId));
         book.setStock(stock);
-        return BookResponse.from(bookRepository.save(book));
+        Book saved=bookRepository.saveAndFlush(book);
+        if(inventoryClient!=null) inventoryClient.setStock(saved.getId(),stock);
+        return BookResponse.from(saved);
     }
 
     private void applyRequest(Book book, AdminBookRequest request) {

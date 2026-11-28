@@ -43,13 +43,4 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrders(userId, startDate, endDate, bookName));
     }
 
-    @PostMapping
-    public ResponseEntity<OrderResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.checkout(request));
-    }
-
-    @PostMapping("/direct")
-    public ResponseEntity<OrderResponse> directCheckout(@Valid @RequestBody DirectCheckoutRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.directCheckout(request));
-    }
 }

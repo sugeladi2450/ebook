@@ -105,7 +105,7 @@ class ShoppingAgentServiceTest {
                         "拆了塑封还能退吗",
                         "knowledge/store-policy.txt",
                         1,
-                        List.of(policyMatch)
+                        List.of(policyMatch), true
                 );
 
         given(responsesClient.createResponse(any(JsonNode.class)))
@@ -124,8 +124,8 @@ class ShoppingAgentServiceTest {
                 .containsExactly("search_book_catalog", "query_store_policy");
         assertThat(result.steps()).extracting("status")
                 .containsOnly("SUCCESS");
-        assertThat(result.steps().get(0).thought()).contains("用户既想了解微软相关的书籍");
-        assertThat(result.steps().get(1).thought()).contains("用户既想了解微软相关的书籍");
+        assertThat(result.steps().get(0).thought()).contains("先检索真实书目目录");
+        assertThat(result.steps().get(1).thought()).contains("政策");
         assertThat(result.steps().get(1).observation().path("data")
                 .path("source").asText()).isEqualTo("knowledge/store-policy.txt");
 

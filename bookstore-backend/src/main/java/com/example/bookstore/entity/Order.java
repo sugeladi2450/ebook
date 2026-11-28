@@ -46,6 +46,10 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
+    private String userNickname;
+    public String getUserNickname() { return userNickname; }
+    public void setUserNickname(String value) { this.userNickname = value; }
+
     public Long getId() {
         return id;
     }

@@ -1,0 +1,38 @@
+server:
+  port: ${GATEWAY_PORT:8088}
+spring:
+  application:
+    name: ebook-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"]
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: '*'
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      # 图书详情 GET 路由使用 Redis 令牌桶，容量为 5，每秒补充 5 个令牌。
+      routes:
+        - id: book-detail-limited
+          uri: ${ORDER_SERVICE_URL:http://localhost:8080}
+          predicates:
+            - Path=/api/books/{id}
+            - Method=GET
+          filters:
+            - name: RequestRateLimiter
+              args:
+                key-resolver: '#{@detailKey}'
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 5
+                redis-rate-limiter.requestedTokens: 1
+        - id: bookstore
+          uri: ${ORDER_SERVICE_URL:http://localhost:8080}
+          predicates:
+            - Path=/api/**,/images/**

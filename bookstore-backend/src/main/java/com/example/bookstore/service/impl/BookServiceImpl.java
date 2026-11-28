@@ -21,6 +21,10 @@ import java.util.List;
 public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.book.cache.BookDetailCache detailCache;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
 
     public BookServiceImpl(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
@@ -70,10 +74,15 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // 图书详情查询由 loader 定义回源过程，缓存启用时由 detailCache 决定何时调用。
     public BookResponse getBookById(Long id) {
-        return bookRepository.findById(id)
-                .map(BookResponse::from)
-                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+        java.util.function.Supplier<BookResponse> loader=()->bookRepository.findById(id)
+                .map(book->{
+                    if(inventoryClient!=null) book.setStock(inventoryClient.stock(id));
+                    return BookResponse.from(book);
+                })
+                .orElseThrow(() -> new ResourceNotFoundException("Book",id));
+        return detailCache==null?loader.get():detailCache.get(id,loader);
     }
 
     /**

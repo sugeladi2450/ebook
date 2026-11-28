@@ -35,6 +35,16 @@ import java.util.Set;
  */
 @Service
 public class OrderServiceImpl implements OrderService {
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
+
+    // 作业环境通过库存服务扣减库存。未启用库存客户端时走本地数据库。
+    private int deductStock(Long bookId, int quantity) {
+        if (inventoryClient == null) return bookRepository.deductStock(bookId, quantity);
+        inventoryClient.deduct(bookId, quantity);
+        return 1;
+    }
+
     private static final String ROLE_ADMIN = "ADMIN";
     private static final String STATUS_DISABLED = "DISABLED";
 
@@ -84,7 +94,9 @@ public class OrderServiceImpl implements OrderService {
                 .toList();
     }
 
+    // 购物车结算加入全局事务，扣减库存后保存订单和订单明细。
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="ebook-checkout", rollbackFor=Exception.class)
     @Transactional
     public OrderResponse checkout(CheckoutRequest request) {
         User user = ensureUser(request.userId());
@@ -96,6 +108,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = new Order();
         order.setUser(user);
+        order.setUserNickname(user.getNickname());
         order.setShippingAddress(shippingAddress);
         order.setCreatedAt(LocalDateTime.now());
         order.setStatus("done");
@@ -106,7 +119,7 @@ public class OrderServiceImpl implements OrderService {
             int price = cartItem.getBook().getPrice() == null ? 0 : cartItem.getBook().getPrice();
 
             // 原子扣减库存（防止超卖）：WHERE stock >= number，只有库存足够时才扣减
-            int affectedRows = bookRepository.deductStock(cartItem.getBook().getId(), number);
+            int affectedRows = deductStock(cartItem.getBook().getId(), number);
             if (affectedRows == 0) {
                 throw new ForbiddenOperationException("《" + cartItem.getBook().getTitle() + "》库存不足");
             }
@@ -115,6 +128,7 @@ public class OrderServiceImpl implements OrderService {
 
             OrderItem orderItem = new OrderItem();
             orderItem.setBook(cartItem.getBook());
+            orderItem.setBookTitle(cartItem.getBook().getTitle());
             orderItem.setNumber(number);
             orderItem.setPrice(price);
             order.addItem(orderItem);
@@ -127,6 +141,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @org.apache.seata.spring.annotation.GlobalTransactional(name="ebook-checkout", rollbackFor=Exception.class)
     @Transactional
     public OrderResponse directCheckout(DirectCheckoutRequest request) {
         User user = ensureUser(request.userId());
@@ -137,13 +152,14 @@ public class OrderServiceImpl implements OrderService {
         int price = book.getPrice() == null ? 0 : book.getPrice();
 
         // 原子扣减库存（防止超卖）：WHERE stock >= number，只有库存足够时才扣减
-        int affectedRows = bookRepository.deductStock(book.getId(), number);
+        int affectedRows = deductStock(book.getId(), number);
         if (affectedRows == 0) {
             throw new ForbiddenOperationException("《" + book.getTitle() + "》库存不足");
         }
 
         Order order = new Order();
         order.setUser(user);
+        order.setUserNickname(user.getNickname());
         order.setShippingAddress(shippingAddress);
         order.setCreatedAt(LocalDateTime.now());
         order.setStatus("done");
@@ -151,6 +167,7 @@ public class OrderServiceImpl implements OrderService {
 
         OrderItem orderItem = new OrderItem();
         orderItem.setBook(book);
+        orderItem.setBookTitle(book.getTitle());
         orderItem.setNumber(number);
         orderItem.setPrice(price);
         order.addItem(orderItem);

@@ -1,0 +1,39 @@
+
+=== 1. 登录并查询本用户的收货地址 ===
+用户 coursework (id=2)，地址 1
+
+=== 2. 回滚前快照 ===
+
+stock order_items user_orders
+----- ----------- -----------
+   36          39          39
+
+
+=== 3. 注入异常并等待真实的终态 ===
+HTTP 202 status=QUEUED queueId=0ec48bf5-b2dc-4b2e-a2cd-c7e65b427de6
+最终状态=FAILED，原因=Simulated order failure after stock deduction
+
+=== 4. 回滚后快照与断言 ===
+
+stock order_items user_orders
+----- ----------- -----------
+   36          39          39
+
+PASS 本用户订单、订单明细与库存均恢复
+
+=== 5. 仅展示本次订单的 XID 日志 ===
+本次 XID=172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:53.888+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:6873342341872492558]
+2026-11-27T22:22:54.700+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.seata.tm.api.TransactionalTemplate   : join into a existing global transaction,xid=172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:55.266+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=0ec48bf5-b2dc-4b2e-a2cd-c7e65b427de6 order=64 xid=172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:55.266+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:55.281+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:6873342341872492558 will be rollback
+2026-11-27T22:22:55.332+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction end, xid = 172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:55.332+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:6873342341872492558] rollback status: Rollbacked
+2026-11-27T22:22:54.721+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-1] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=3 xid=172.24.0.5:8091:6873342341872492558
+2026-11-27T22:22:54.725+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-1] o.a.seata.rm.AbstractResourceManager     : branch register success, xid:172.24.0.5:8091:6873342341872492558, branchId:6873342341872492559, lockKeys:inventory:1
+2026-11-27T22:22:55.285+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_34_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:6873342341872492558', branchId=6873342341872492559, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{"autoCommit":false}'}
+2026-11-27T22:22:55.285+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_34_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacking: 172.24.0.5:8091:6873342341872492558 6873342341872492559 jdbc:mysql://localhost:3307/ebook_inventory
+2026-11-27T22:22:55.324+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_34_56] o.a.s.r.d.undo.AbstractUndoLogManager    : xid 172.24.0.5:8091:6873342341872492558 branch 6873342341872492559, undo_log deleted with GlobalFinished
+2026-11-27T22:22:55.326+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_34_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:6873342341872492558, branchId:6873342341872492559
+PASS 同一个 XID 的全局回滚与库存分支回滚均成功

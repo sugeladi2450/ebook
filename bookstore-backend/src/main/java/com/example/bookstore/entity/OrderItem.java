@@ -34,6 +34,10 @@ public class OrderItem {
 
     private Integer price;
 
+    private String bookTitle;
+    public String getBookTitle() { return bookTitle; }
+    public void setBookTitle(String value) { this.bookTitle = value; }
+
     public Long getId() {
         return id;
     }

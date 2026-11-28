@@ -11,7 +11,7 @@ class TextEmbeddingServiceTest {
 
     @BeforeAll
     static void loadModel() {
-        embeddingService = new TextEmbeddingService();
+        embeddingService = new TextEmbeddingService("../.models/bge-small-zh-v1.5");
         embeddingService.init();
     }
 

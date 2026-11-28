@@ -42,3 +42,9 @@ assistant:
 # BGE向量模型配置
 embedding:
   model-dir: ${EMBEDDING_MODEL_DIR:../.models/bge-small-zh-v1.5}
+
+seata:
+  enabled: false
+
+coursework:
+  enabled: false

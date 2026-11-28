@@ -11,7 +11,7 @@ class PolicyRagServiceTest {
 
     @BeforeEach
     void setUp() {
-        TextEmbeddingService embeddingService = new TextEmbeddingService();
+        TextEmbeddingService embeddingService = new TextEmbeddingService("../.models/bge-small-zh-v1.5");
         embeddingService.init();
         policyRagService = new PolicyRagService(
                 new ClassPathResource("knowledge/store-policy.txt"),

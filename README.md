@@ -366,3 +366,7 @@ JPA 可以创建表结构，但不会自动插入 `init.sql` 中的演示数据�
 ## License
 
 本项目暂未声明开源许可证。如需公开发布或用于商业用途，请先补充许可证并确认相关图片、图书封面和演示数据的使用授权。
+
+## 应用系统体系架构作业5至8
+
+Kafka 异步订单与 SSE、Seata AT 跨库事务、Redis 缓存保护、Spring Cloud Gateway 限流和 MySQL 十万条索引实验已实现。启动、评分项对应、验证脚本与实测截图见 [作业5至8说明](docs/coursework/README.md)。使用 `npm run coursework:start` 启动作业环境，`npm run coursework:verify` 验证。暂未打包。

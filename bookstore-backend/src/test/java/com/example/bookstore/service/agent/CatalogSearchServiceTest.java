@@ -35,10 +35,10 @@ class CatalogSearchServiceTest {
                 "经典反乌托邦文学",
                 2800
         );
-        given(bookRepository.findAll()).willReturn(List.of(novel, microsoftBook));
+        given(bookRepository.findByTitleContainingOrAuthorContainingOrTagContainingOrderByIdAsc("微软", "微软", "微软")).willReturn(List.of(microsoftBook));
 
         CatalogSearchService service = new CatalogSearchService(bookRepository);
-        CatalogSearchService.CatalogSearchResult result = service.search("微软管理与科技", 3);
+        CatalogSearchService.CatalogSearchResult result = service.search("微软", 3);
 
         assertThat(result.books()).isNotEmpty();
         assertThat(result.books().get(0).title()).contains("刷新");

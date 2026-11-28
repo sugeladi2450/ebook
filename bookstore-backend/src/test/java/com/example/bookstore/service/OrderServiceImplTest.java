@@ -99,6 +99,7 @@ class OrderServiceImplTest {
             given(userRepository.findById(1L)).willReturn(Optional.of(user));
             given(shippingAddressRepository.findById(100L)).willReturn(Optional.of(address));
             given(cartItemRepository.findAllByUserIdOrderByIdAsc(1L)).willReturn(List.of(cartItem));
+            given(bookRepository.deductStock(10L, 2)).willReturn(1);
             given(orderRepository.save(any(Order.class))).willAnswer(invocation -> invocation.getArgument(0));
 
             // when
@@ -111,7 +112,7 @@ class OrderServiceImplTest {
             assertThat(response.status()).isEqualTo("done");
 
             // 验证库存从 5 减到 3
-            assertThat(book.getStock()).isEqualTo(3);
+            verify(bookRepository).deductStock(10L, 2);
 
             // 验证购物车被清空
             ArgumentCaptor<List<CartItem>> deletedItems = ArgumentCaptor.forClass(List.class);
@@ -156,13 +157,14 @@ class OrderServiceImplTest {
             given(userRepository.findById(1L)).willReturn(Optional.of(user));
             given(shippingAddressRepository.findById(100L)).willReturn(Optional.of(address));
             given(bookRepository.findById(10L)).willReturn(Optional.of(book));
+            given(bookRepository.deductStock(10L, 1)).willReturn(1);
             given(orderRepository.save(any(Order.class))).willAnswer(invocation -> invocation.getArgument(0));
 
             OrderResponse response = orderService.directCheckout(
                     new DirectCheckoutRequest(1L, 100L, 10L, 1));
 
             assertThat(response).isNotNull();
-            assertThat(book.getStock()).isEqualTo(4); // 5 - 1
+            verify(bookRepository).deductStock(10L, 1);
         }
     }
 
@@ -171,14 +173,11 @@ class OrderServiceImplTest {
     class AdminOrders {
 
         @Test
-        @DisplayName("非管理员查询应被拒绝")
-        void shouldRejectNonAdmin() {
-            given(userRepository.findById(1L)).willReturn(Optional.of(user));
-            // user.role = "CUSTOMER"
-
-            assertThatThrownBy(() -> orderService.getAdminOrders(1L, null, null, null))
-                    .isInstanceOf(ForbiddenOperationException.class)
-                    .hasMessageContaining("只有管理员");
+        @DisplayName("管理员查询委托仓库 鉴权由拦截器负责")
+        void shouldDelegateAdminQuery() {
+            given(orderRepository.searchAllOrders(null,null,null)).willReturn(List.of());
+            assertThat(orderService.getAdminOrders(null,null,null)).isEmpty();
+            verify(orderRepository).searchAllOrders(null,null,null);
         }
     }
 }

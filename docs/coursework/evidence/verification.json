@@ -1,0 +1,418 @@
+{
+  "runAt": "2026-11-27T14:17:50.375Z",
+  "api": "http://localhost:8088",
+  "checks": [
+    "PASS Kafka POST /api/orders 202 + SseEmitter SUCCEEDED + stock -2 + order +1",
+    "PASS terminal SSE replay after completion",
+    "PASS duplicate Kafka delivery creates no second order or deduction",
+    "PASS RuntimeException after inventory RPC and order INSERT automatically rolls back both databases",
+    "PASS status/SSE authorization: 401 without JWT, 403 for another user",
+    "PASS Redis cache: 25 concurrent misses -> 1 database load; 15 missing IDs -> 1 load and null cache",
+    "PASS Spring Cloud Gateway global token bucket 5 req/s produces HTTP 429 under 30-way load",
+    "PASS MySQL 100000 rows + composite index range scan + ICP + covering index"
+  ],
+  "requests": [],
+  "userId": 2,
+  "success": {
+    "before": {
+      "items": 37,
+      "stock": 40,
+      "orders": 37,
+      "titleSnapshots": 37,
+      "nicknameSnapshots": 37
+    },
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:8088/api/orders",
+      "json": {
+        "userId": 2,
+        "shippingAddressId": 1,
+        "cartItemIds": [
+          28
+        ]
+      }
+    },
+    "accepted": {
+      "status": 202,
+      "elapsedMs": 44,
+      "body": {
+        "status": "QUEUED",
+        "streamUrl": "/api/orders/7319bf3a-972f-4727-b2ea-5dda2bca075e/stream",
+        "queueId": "7319bf3a-972f-4727-b2ea-5dda2bca075e",
+        "id": "7319bf3a-972f-4727-b2ea-5dda2bca075e"
+      }
+    },
+    "sse": {
+      "httpStatus": 200,
+      "elapsedMs": 993,
+      "contentType": "text/event-stream",
+      "raw": "event:queued\nid:7319bf3a-972f-4727-b2ea-5dda2bca075e\ndata:{\"id\":\"7319bf3a-972f-4727-b2ea-5dda2bca075e\",\"userId\":2,\"status\":\"QUEUED\",\"error\":null}\n\nevent:result\nid:7319bf3a-972f-4727-b2ea-5dda2bca075e\ndata:{\"id\":\"7319bf3a-972f-4727-b2ea-5dda2bca075e\",\"userId\":2,\"status\":\"SUCCEEDED\",\"error\":null,\"order\":{\"id\":60,\"items\":[{\"id\":60,\"book\":{\"id\":1,\"tag\":\"文学 / 经典小说\",\"isbn\":null,\"cover\":\"https://img3m4.ddimg.cn/96/20/25215594-2_u_11.jpg\",\"intro\":\"《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。\",\"price\":2800,\"sales\":0,\"stock\":81,\"title\":\"1984\",\"author\":\"[英] 乔治·奥威尔\",\"intro2\":\"小说以冷峻的笔触描绘权力、语言与记忆被操控后的世界，是反乌托邦文学中的重要作品。\",\"listDesc\":\"一部杰出的政治寓言小说，刻画了人类在极权主义社会中的生存状态。\",\"translator\":null,\"description\":\"《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。\",\"publishLine\":\"经典反乌托邦小说\"},\"price\":2800,\"number\":2,\"subtotal\":5600}],\"amount\":5600,\"status\":\"done\",\"userId\":2,\"createdAt\":\"2026-11-27T22:17:52.5628148\",\"statusText\":\"已完成\",\"shippingAddressId\":1}}\n\n",
+      "result": {
+        "id": "7319bf3a-972f-4727-b2ea-5dda2bca075e",
+        "userId": 2,
+        "status": "SUCCEEDED",
+        "error": null,
+        "order": {
+          "id": 60,
+          "items": [
+            {
+              "id": 60,
+              "book": {
+                "id": 1,
+                "tag": "文学 / 经典小说",
+                "isbn": null,
+                "cover": "https://img3m4.ddimg.cn/96/20/25215594-2_u_11.jpg",
+                "intro": "《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。",
+                "price": 2800,
+                "sales": 0,
+                "stock": 81,
+                "title": "1984",
+                "author": "[英] 乔治·奥威尔",
+                "intro2": "小说以冷峻的笔触描绘权力、语言与记忆被操控后的世界，是反乌托邦文学中的重要作品。",
+                "listDesc": "一部杰出的政治寓言小说，刻画了人类在极权主义社会中的生存状态。",
+                "translator": null,
+                "description": "《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。",
+                "publishLine": "经典反乌托邦小说"
+              },
+              "price": 2800,
+              "number": 2,
+              "subtotal": 5600
+            }
+          ],
+          "amount": 5600,
+          "status": "done",
+          "userId": 2,
+          "createdAt": "2026-11-27T22:17:52.5628148",
+          "statusText": "已完成",
+          "shippingAddressId": 1
+        }
+      }
+    },
+    "after": {
+      "items": 38,
+      "stock": 38,
+      "orders": 38,
+      "titleSnapshots": 38,
+      "nicknameSnapshots": 38
+    }
+  },
+  "replay": {
+    "httpStatus": 200,
+    "elapsedMs": 15,
+    "contentType": "text/event-stream",
+    "raw": "event:result\nid:7319bf3a-972f-4727-b2ea-5dda2bca075e\ndata:{\"id\":\"7319bf3a-972f-4727-b2ea-5dda2bca075e\",\"userId\":2,\"status\":\"SUCCEEDED\",\"error\":null,\"order\":{\"id\":60,\"items\":[{\"id\":60,\"book\":{\"id\":1,\"tag\":\"文学 / 经典小说\",\"isbn\":null,\"cover\":\"https://img3m4.ddimg.cn/96/20/25215594-2_u_11.jpg\",\"intro\":\"《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。\",\"price\":2800,\"sales\":0,\"stock\":81,\"title\":\"1984\",\"author\":\"[英] 乔治·奥威尔\",\"intro2\":\"小说以冷峻的笔触描绘权力、语言与记忆被操控后的世界，是反乌托邦文学中的重要作品。\",\"listDesc\":\"一部杰出的政治寓言小说，刻画了人类在极权主义社会中的生存状态。\",\"translator\":null,\"description\":\"《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。\",\"publishLine\":\"经典反乌托邦小说\"},\"price\":2800,\"number\":2,\"subtotal\":5600}],\"amount\":5600,\"status\":\"done\",\"userId\":2,\"createdAt\":\"2026-11-27T22:17:52.5628148\",\"statusText\":\"已完成\",\"shippingAddressId\":1}}\n\n",
+    "result": {
+      "id": "7319bf3a-972f-4727-b2ea-5dda2bca075e",
+      "userId": 2,
+      "status": "SUCCEEDED",
+      "error": null,
+      "order": {
+        "id": 60,
+        "items": [
+          {
+            "id": 60,
+            "book": {
+              "id": 1,
+              "tag": "文学 / 经典小说",
+              "isbn": null,
+              "cover": "https://img3m4.ddimg.cn/96/20/25215594-2_u_11.jpg",
+              "intro": "《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。",
+              "price": 2800,
+              "sales": 0,
+              "stock": 81,
+              "title": "1984",
+              "author": "[英] 乔治·奥威尔",
+              "intro2": "小说以冷峻的笔触描绘权力、语言与记忆被操控后的世界，是反乌托邦文学中的重要作品。",
+              "listDesc": "一部杰出的政治寓言小说，刻画了人类在极权主义社会中的生存状态。",
+              "translator": null,
+              "description": "《1984》是一部杰出的政治寓言小说，也是一部幻想小说。作品刻画了人类在极权主义社会的生存状态。",
+              "publishLine": "经典反乌托邦小说"
+            },
+            "price": 2800,
+            "number": 2,
+            "subtotal": 5600
+          }
+        ],
+        "amount": 5600,
+        "status": "done",
+        "userId": 2,
+        "createdAt": "2026-11-27T22:17:52.5628148",
+        "statusText": "已完成",
+        "shippingAddressId": 1
+      }
+    }
+  },
+  "failure": {
+    "before": {
+      "items": 38,
+      "stock": 38,
+      "orders": 38,
+      "titleSnapshots": 38,
+      "nicknameSnapshots": 38
+    },
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:8088/api/orders/direct?simulateFailure=true",
+      "json": {
+        "userId": 2,
+        "shippingAddressId": 1,
+        "bookId": 1,
+        "number": 3
+      }
+    },
+    "accepted": {
+      "status": 202,
+      "elapsedMs": 34,
+      "body": {
+        "status": "QUEUED",
+        "streamUrl": "/api/orders/ecde435f-82dc-430f-908b-e1bb7d49fce8/stream",
+        "queueId": "ecde435f-82dc-430f-908b-e1bb7d49fce8",
+        "id": "ecde435f-82dc-430f-908b-e1bb7d49fce8"
+      }
+    },
+    "sse": {
+      "httpStatus": 200,
+      "elapsedMs": 973,
+      "contentType": "text/event-stream",
+      "raw": "event:queued\nid:ecde435f-82dc-430f-908b-e1bb7d49fce8\ndata:{\"id\":\"ecde435f-82dc-430f-908b-e1bb7d49fce8\",\"userId\":2,\"status\":\"QUEUED\",\"error\":null}\n\nevent:queued\nid:ecde435f-82dc-430f-908b-e1bb7d49fce8\ndata:{\"id\":\"ecde435f-82dc-430f-908b-e1bb7d49fce8\",\"userId\":2,\"status\":\"QUEUED\",\"error\":null}\n\nevent:result\nid:ecde435f-82dc-430f-908b-e1bb7d49fce8\ndata:{\"id\":\"ecde435f-82dc-430f-908b-e1bb7d49fce8\",\"userId\":2,\"status\":\"FAILED\",\"error\":\"Simulated order failure after stock deduction\"}\n\n",
+      "result": {
+        "id": "ecde435f-82dc-430f-908b-e1bb7d49fce8",
+        "userId": 2,
+        "status": "FAILED",
+        "error": "Simulated order failure after stock deduction"
+      }
+    },
+    "after": {
+      "items": 38,
+      "stock": 38,
+      "orders": 38,
+      "titleSnapshots": 38,
+      "nicknameSnapshots": 38
+    }
+  },
+  "security": {
+    "unauthenticated": {
+      "status": 401,
+      "elapsedMs": 6,
+      "body": {
+        "success": false,
+        "error": "UNAUTHORIZED",
+        "message": "缺少或格式错误的 Authorization 头，需要 Bearer Token"
+      }
+    },
+    "otherUser": {
+      "status": 403,
+      "elapsedMs": 14,
+      "body": {
+        "success": false,
+        "message": "Order belongs to another user",
+        "error": "403 FORBIDDEN"
+      }
+    }
+  },
+  "cache": {
+    "parallelDetailRequests": 25,
+    "databaseLoads": 1,
+    "parallelMissingRequests": 15,
+    "missingDatabaseLoads": 1,
+    "detailTtl": 399,
+    "nullTtl": 33,
+    "nullValue": "__NULL__"
+  },
+  "rateLimit": {
+    "tool": "Node.js fetch + Promise.all, 30 simultaneous requests",
+    "url": "http://localhost:8088/api/books/1",
+    "durationMs": 50,
+    "responses": [
+      {
+        "request": 1,
+        "status": 200,
+        "elapsedMs": 49
+      },
+      {
+        "request": 2,
+        "status": 200,
+        "elapsedMs": 46
+      },
+      {
+        "request": 3,
+        "status": 200,
+        "elapsedMs": 48
+      },
+      {
+        "request": 4,
+        "status": 200,
+        "elapsedMs": 48
+      },
+      {
+        "request": 5,
+        "status": 429,
+        "elapsedMs": 40
+      },
+      {
+        "request": 6,
+        "status": 200,
+        "elapsedMs": 48
+      },
+      {
+        "request": 7,
+        "status": 429,
+        "elapsedMs": 38
+      },
+      {
+        "request": 8,
+        "status": 429,
+        "elapsedMs": 35
+      },
+      {
+        "request": 9,
+        "status": 429,
+        "elapsedMs": 37
+      },
+      {
+        "request": 10,
+        "status": 429,
+        "elapsedMs": 37
+      },
+      {
+        "request": 11,
+        "status": 429,
+        "elapsedMs": 38
+      },
+      {
+        "request": 12,
+        "status": 429,
+        "elapsedMs": 40
+      },
+      {
+        "request": 13,
+        "status": 429,
+        "elapsedMs": 39
+      },
+      {
+        "request": 14,
+        "status": 429,
+        "elapsedMs": 40
+      },
+      {
+        "request": 15,
+        "status": 429,
+        "elapsedMs": 38
+      },
+      {
+        "request": 16,
+        "status": 429,
+        "elapsedMs": 41
+      },
+      {
+        "request": 17,
+        "status": 429,
+        "elapsedMs": 43
+      },
+      {
+        "request": 18,
+        "status": 429,
+        "elapsedMs": 42
+      },
+      {
+        "request": 19,
+        "status": 429,
+        "elapsedMs": 40
+      },
+      {
+        "request": 20,
+        "status": 429,
+        "elapsedMs": 42
+      },
+      {
+        "request": 21,
+        "status": 429,
+        "elapsedMs": 43
+      },
+      {
+        "request": 22,
+        "status": 429,
+        "elapsedMs": 43
+      },
+      {
+        "request": 23,
+        "status": 429,
+        "elapsedMs": 43
+      },
+      {
+        "request": 24,
+        "status": 429,
+        "elapsedMs": 44
+      },
+      {
+        "request": 25,
+        "status": 429,
+        "elapsedMs": 44
+      },
+      {
+        "request": 26,
+        "status": 429,
+        "elapsedMs": 44
+      },
+      {
+        "request": 27,
+        "status": 429,
+        "elapsedMs": 44
+      },
+      {
+        "request": 28,
+        "status": 429,
+        "elapsedMs": 44
+      },
+      {
+        "request": 29,
+        "status": 429,
+        "elapsedMs": 45
+      },
+      {
+        "request": 30,
+        "status": 429,
+        "elapsedMs": 45
+      }
+    ],
+    "counts": {
+      "200": 5,
+      "429": 25
+    }
+  },
+  "explain": "100000\nbook\t0\tPRIMARY\t1\tid\tA\t162702\tNULL\tNULL\t\tBTREE\t\t\tYES\tNULL\nbook\t1\tidx_category_price\t1\tcategory\tA\t18\tNULL\tNULL\t\tBTREE\t\t\tYES\tNULL\nbook\t1\tidx_category_price\t2\tprice\tA\t96826\tNULL\tNULL\t\tBTREE\t\t\tYES\tNULL\n1\tSIMPLE\tbook\tNULL\trange\tidx_category_price\tidx_category_price\t262\tNULL\t1350\t100.00\tUsing index condition; Using MRR\n1\tSIMPLE\tbook\tNULL\trange\tidx_category_price\tidx_category_price\t262\tNULL\t1350\t100.00\tUsing where; Using index\n1\tSIMPLE\tbook\tNULL\tALL\tNULL\tNULL\tNULL\tNULL\t162702\t1.11\tUsing where\n-> Filter: ((book.category = 'category-3') and (book.price between 5000 and 10000))  (cost=281 rows=1350) (actual time=0.079..0.55 rows=1350 loops=1)\n    -> Covering index range scan on book using idx_category_price over (category = 'category-3' AND 5000 <= price <= 10000)  (cost=281 rows=1350) (actual time=0.0668..0.367 rows=1350 loops=1)",
+  "indexPlans": [
+    {
+      "type": "range",
+      "key": "idx_category_price",
+      "estimatedRows": 1350,
+      "extra": "Using index condition; Using MRR",
+      "flags": [
+        "Using index condition",
+        "Using MRR"
+      ]
+    },
+    {
+      "type": "range",
+      "key": "idx_category_price",
+      "estimatedRows": 1350,
+      "extra": "Using where; Using index",
+      "flags": [
+        "Using where",
+        "Using index"
+      ]
+    },
+    {
+      "type": "ALL",
+      "key": "NULL",
+      "estimatedRows": 162702,
+      "extra": "Using where",
+      "flags": [
+        "Using where"
+      ]
+    }
+  ],
+  "ordersLog": "2026-11-26T14:55:08.378+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:1423984221405339842 will be rollback\r\n2026-11-26T14:55:08.406+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:1423984221405339842] rollback status: Rollbacked\r\n2026-11-26T14:55:08.407+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=9ae925ff-4bb8-4025-952f-131d3bf14bfc cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r\n2026-11-26T15:18:12.989+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:1423984221405339844]\r\n2026-11-26T15:18:13.935+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=094b093c-fb98-40df-ab90-a410ca1875c6 order=54 xid=172.24.0.5:8091:1423984221405339844\r\n2026-11-26T15:18:49.093+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:1423984221405339847]\r\n2026-11-26T15:18:49.966+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=c522659d-6ae9-40bc-ab16-1a94095d2887 order=55 xid=172.24.0.5:8091:1423984221405339847\r\n2026-11-26T15:19:08.475+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:1423984221405339850]\r\n2026-11-26T15:19:09.352+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=a06c3dad-2234-4cf7-b465-9a4b781ed02d order=56 xid=172.24.0.5:8091:1423984221405339850\r\n2026-11-26T15:19:09.352+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:1423984221405339850\r\n2026-11-26T15:19:09.366+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:1423984221405339850 will be rollback\r\n2026-11-26T15:19:09.410+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:1423984221405339850] rollback status: Rollbacked\r\n2026-11-26T15:19:09.411+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=a06c3dad-2234-4cf7-b465-9a4b781ed02d cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r\n2026-11-26T15:39:10.031+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:1423984221405339852]\r\n2026-11-26T15:39:10.953+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=c590b43c-0617-42a5-873f-71f57536ea40 order=57 xid=172.24.0.5:8091:1423984221405339852\r\n2026-11-26T15:39:10.953+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:1423984221405339852\r\n2026-11-26T15:39:10.965+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:1423984221405339852 will be rollback\r\n2026-11-26T15:39:10.996+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:1423984221405339852] rollback status: Rollbacked\r\n2026-11-26T15:39:10.996+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=c590b43c-0617-42a5-873f-71f57536ea40 cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r\n2026-11-26T20:18:11.335+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:1423984221405339854]\r\n2026-11-26T20:18:12.330+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=f05ebaf9-03b5-4e0f-8e4c-a5ea5bb025f4 order=58 xid=172.24.0.5:8091:1423984221405339854\r\n2026-11-26T20:18:12.330+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:1423984221405339854\r\n2026-11-26T20:18:12.337+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:1423984221405339854 will be rollback\r\n2026-11-26T20:18:12.369+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:1423984221405339854] rollback status: Rollbacked\r\n2026-11-26T20:18:12.370+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=f05ebaf9-03b5-4e0f-8e4c-a5ea5bb025f4 cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r\n2026-11-27T22:17:41.689+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:6873342341872492545]\r\n2026-11-27T22:17:43.006+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=8a4bb8f5-bea2-414f-a96e-df01a0a9c374 order=59 xid=172.24.0.5:8091:6873342341872492545\r\n2026-11-27T22:17:43.006+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:6873342341872492545\r\n2026-11-27T22:17:43.016+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:6873342341872492545 will be rollback\r\n2026-11-27T22:17:43.071+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:6873342341872492545] rollback status: Rollbacked\r\n2026-11-27T22:17:43.071+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=8a4bb8f5-bea2-414f-a96e-df01a0a9c374 cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r\n2026-11-27T22:17:51.722+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:6873342341872492547]\r\n2026-11-27T22:17:52.622+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=7319bf3a-972f-4727-b2ea-5dda2bca075e order=60 xid=172.24.0.5:8091:6873342341872492547\r\n2026-11-27T22:17:54.886+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:6873342341872492550]\r\n2026-11-27T22:17:57.247+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : Begin new global transaction [172.24.0.5:8091:6873342341872492551]\r\n2026-11-27T22:17:58.151+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : ORDER_SAVED queue=ecde435f-82dc-430f-908b-e1bb7d49fce8 order=61 xid=172.24.0.5:8091:6873342341872492551\r\n2026-11-27T22:17:58.151+08:00  WARN 87852 --- [ebook-orders] [        kafka-1] c.e.b.o.transaction.OrderEventWorker     : SIMULATED RuntimeException after inventory RPC and order INSERT xid=172.24.0.5:8091:6873342341872492551\r\n2026-11-27T22:17:58.162+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : transaction 172.24.0.5:8091:6873342341872492551 will be rollback\r\n2026-11-27T22:17:58.197+08:00  INFO 87852 --- [ebook-orders] [        kafka-1] o.a.s.tm.api.DefaultGlobalTransaction    : [172.24.0.5:8091:6873342341872492551] rollback status: Rollbacked\r\n2026-11-27T22:17:58.198+08:00 ERROR 87852 --- [ebook-orders] [        kafka-1] c.e.bookstore.order.async.OrderQueue     : ORDER_FAILED queue=ecde435f-82dc-430f-908b-e1bb7d49fce8 cause=java.lang.RuntimeException: Simulated order failure after stock deduction\r",
+  "inventoryLog": "2026-11-26T14:32:28.947+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_14_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T14:36:51.505+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-5] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=1 xid=172.24.0.5:8091:1423984221405339825\r\n2026-11-26T14:36:51.552+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_15_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339825', branchId=1423984221405339826, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T14:36:51.575+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_15_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339825, branchId:1423984221405339826\r\n2026-11-26T14:36:51.576+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_15_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T14:37:48.280+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-2] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339827\r\n2026-11-26T14:44:37.788+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-7] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339830\r\n2026-11-26T14:44:42.856+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-8] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=3 xid=172.24.0.5:8091:1423984221405339834\r\n2026-11-26T14:44:42.899+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_18_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339834', branchId=1423984221405339835, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T14:44:42.921+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_18_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339834, branchId:1423984221405339835\r\n2026-11-26T14:44:42.921+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_18_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T14:54:24.962+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-2] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339836\r\n2026-11-26T14:55:04.802+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-6] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339839\r\n2026-11-26T14:55:08.337+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-4] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=1 xid=172.24.0.5:8091:1423984221405339842\r\n2026-11-26T14:55:08.380+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_21_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339842', branchId=1423984221405339843, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T14:55:08.403+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_21_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339842, branchId:1423984221405339843\r\n2026-11-26T14:55:08.404+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_21_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T15:18:13.863+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-3] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339844\r\n2026-11-26T15:18:49.929+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-8] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:1423984221405339847\r\n2026-11-26T15:19:09.310+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-5] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=1 xid=172.24.0.5:8091:1423984221405339850\r\n2026-11-26T15:19:09.371+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_24_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339850', branchId=1423984221405339851, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T15:19:09.407+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_24_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339850, branchId:1423984221405339851\r\n2026-11-26T15:19:09.407+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_24_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T15:39:10.893+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-2] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=3 xid=172.24.0.5:8091:1423984221405339852\r\n2026-11-26T15:39:10.968+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_25_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339852', branchId=1423984221405339853, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T15:39:10.993+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_25_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339852, branchId:1423984221405339853\r\n2026-11-26T15:39:10.993+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_25_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-26T20:18:12.244+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-3] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=1 xid=172.24.0.5:8091:1423984221405339854\r\n2026-11-26T20:18:12.340+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_26_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:1423984221405339854', branchId=1423984221405339855, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-26T20:18:12.365+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_26_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:1423984221405339854, branchId:1423984221405339855\r\n2026-11-26T20:18:12.365+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_26_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-27T22:17:42.809+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-6] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=3 xid=172.24.0.5:8091:6873342341872492545\r\n2026-11-27T22:17:43.027+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_29_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:6873342341872492545', branchId=6873342341872492546, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-27T22:17:43.061+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_29_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:6873342341872492545, branchId:6873342341872492546\r\n2026-11-27T22:17:43.061+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_29_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r\n2026-11-27T22:17:52.580+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-4] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=2 xid=172.24.0.5:8091:6873342341872492547\r\n2026-11-27T22:17:58.106+08:00  INFO 113204 --- [ebook-inventory] [nio-8081-exec-9] c.example.inventory.InventoryController  : INVENTORY_DEDUCT book=1 quantity=3 xid=172.24.0.5:8091:6873342341872492551\r\n2026-11-27T22:17:58.166+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_31_56] o.a.s.c.r.p.c.RmBranchRollbackProcessor  : rm handle branch rollback process:BranchRollbackRequest{xid='172.24.0.5:8091:6873342341872492551', branchId=6873342341872492552, branchType=AT, resourceId='jdbc:mysql://localhost:3307/ebook_inventory', applicationData='{\"autoCommit\":false}'}\r\n2026-11-27T22:17:58.192+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_31_56] o.a.s.rm.datasource.DataSourceManager    : branch rollback success, xid:172.24.0.5:8091:6873342341872492551, branchId:6873342341872492552\r\n2026-11-27T22:17:58.193+08:00  INFO 113204 --- [ebook-inventory] [_RMROLE_1_31_56] org.apache.seata.rm.AbstractRMHandler    : Branch Rollbacked result: PhaseTwo_Rollbacked\r",
+  "passed": true
+}
