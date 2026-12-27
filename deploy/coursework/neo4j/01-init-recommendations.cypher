@@ -16,7 +16,7 @@ UNWIND [
   {id: 5, title: 'Go 专家编程'}
 ] AS row
 MERGE (b:Book {bookId: row.id})
-SET b.title = row.title;
+ON CREATE SET b.title = row.title;
 
 // Store one edge per friendship. Recommendation traverses it in both directions.
 UNWIND [

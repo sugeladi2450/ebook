@@ -23,6 +23,8 @@ import java.util.List;
 public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
     private final BookRepository bookRepository;
 
     public CartServiceImpl(CartItemRepository cartItemRepository,
@@ -37,10 +39,13 @@ public class CartServiceImpl implements CartService {
     @Transactional(readOnly = true)
     public List<CartItemResponse> getCartItems(Long userId) {
         ensureUser(userId);
-        return cartItemRepository.findAllByUserIdOrderByIdAsc(userId)
+        var items = cartItemRepository.findAllByUserIdOrderByIdAsc(userId)
                 .stream()
-                .map(CartItemResponse::from)
-                .toList();
+                .map(CartItemResponse::from).toList();
+        if (inventoryClient == null) return items;
+        var stocks = inventoryClient.stocks(items.stream().map(i -> i.book().id()).toList());
+        return items.stream().map(i -> new CartItemResponse(i.id(), i.userId(),
+                i.book().withStock(stocks.get(i.book().id())), i.number(), i.subtotal())).toList();
     }
 
     @Override
@@ -63,7 +68,10 @@ public class CartServiceImpl implements CartService {
                 });
         // 数量累加（加过就是累加，没加过就是 0+number）
         item.setNumber(item.getNumber() + number);
-        return CartItemResponse.from(cartItemRepository.save(item));
+        var result = CartItemResponse.from(cartItemRepository.save(item));
+        if (inventoryClient == null) return result;
+        return new CartItemResponse(result.id(), result.userId(),
+                result.book().withStock(inventoryClient.stock(book.getId())), result.number(), result.subtotal());
     }
 
     @Override

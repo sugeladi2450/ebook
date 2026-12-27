@@ -1,5 +1,5 @@
-import assert from 'node:assert/strict';import {writeFileSync} from 'node:fs';
-const base='http://localhost:8080';
+import assert from 'node:assert/strict';
+const base=process.env.COURSE_API_URL || 'http://localhost:8088';
 async function api(path,method='GET',body,token){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body?{body:JSON.stringify(body)}:{})});const value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;}
 const admin=await api('/api/auth/login','POST',{username:'admin',password:'admin123'});
 const user=await api('/api/auth/login','POST',{username:'coursework',password:'admin123'});
@@ -15,4 +15,4 @@ try {
  await api('/api/books/1','PUT',{title:original.title,author:original.author,stock:original.stock},admin.token);
 }
 assert.equal((await api('/api/books/1')).stock,original.stock);
-proof.passed=true;writeFileSync(new URL('../docs/coursework/evidence/write-regressions.json',import.meta.url),JSON.stringify(proof,null,2));console.log(proof);
+proof.passed=true;console.log(proof);

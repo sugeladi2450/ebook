@@ -1,4 +1,5 @@
 server:
+  address: 127.0.0.1
   port: 8080
 spring:
   application:
@@ -13,6 +14,8 @@ spring:
       ddl-auto: validate
     show-sql: false
   data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://127.0.0.1:27017/ebook_reviews?serverSelectionTimeoutMS=3000}
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}

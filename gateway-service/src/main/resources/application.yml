@@ -23,7 +23,7 @@ spring:
         - id: book-detail-limited
           uri: ${ORDER_SERVICE_URL:http://localhost:8080}
           predicates:
-            - Path=/api/books/{id}
+            - 'Path=/api/books/{id:[0-9]+}'
             - Method=GET
           filters:
             - name: RequestRateLimiter

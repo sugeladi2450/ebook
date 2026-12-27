@@ -1,6 +1,7 @@
 import { Button, Tag, message } from "antd";
 import { useState } from "react";
 import { Link, Navigate, useLoaderData, useLocation, useNavigate } from "react-router-dom";
+import BookReviews from "../../components/books/BookReviews";
 import CheckoutModal from "../../components/checkout/CheckoutModal";
 import usePageTitle from "../../hooks/usePageTitle";
 import { getCurrentUser } from "../../services/auth/authService";
@@ -13,7 +14,7 @@ export default function BookDetailPage({ pageData, siteName }) {
   const location = useLocation();
   const navigate = useNavigate();
   const bookFromState = location.state?.book;
-  const book = bookFromState || loadedBook;
+  const book = loadedBook || bookFromState;
   const [adding, setAdding] = useState(false);
   const [buying, setBuying] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -202,6 +203,7 @@ export default function BookDetailPage({ pageData, siteName }) {
         </section>
       </div>
 
+      <BookReviews bookId={book.id} key={book.id} />
       <CheckoutModal
         addresses={addresses}
         items={checkoutItems}

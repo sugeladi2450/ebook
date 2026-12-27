@@ -11,7 +11,10 @@ class TextEmbeddingServiceTest {
 
     @BeforeAll
     static void loadModel() {
-        embeddingService = new TextEmbeddingService("../.models/bge-small-zh-v1.5");
+        embeddingService = new TextEmbeddingService(System.getenv().getOrDefault("EMBEDDING_MODEL_DIR", "../.models/bge-small-zh-v1.5"));
+        var path = System.getenv().getOrDefault("EMBEDDING_MODEL_DIR", "../.models/bge-small-zh-v1.5");
+        org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.exists(java.nio.file.Path.of(path, "tokenizer.json")),
+                "BGE integration test requires EMBEDDING_MODEL_DIR");
         embeddingService.init();
     }
 

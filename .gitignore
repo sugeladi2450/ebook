@@ -9,3 +9,7 @@ bookstore-backend/target/
 .coursework-runtime/
 inventory-service/target/
 gateway-service/target/
+
+*.log
+.env
+.env.local

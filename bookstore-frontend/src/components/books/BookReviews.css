@@ -1,0 +1,12 @@
+.book-reviews {
+  grid-column: 1 / -1;
+  background: white;
+  padding: clamp(16px, 3vw, 32px);
+  margin-top: 24px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.review-editor { display: grid; gap: 12px; margin-block: 16px; }
+.review-editor button { justify-self: end; }
+.review-row { border-top: 1px solid #e7eaee; padding-block: 18px; }
+.review-reply { padding: 10px 16px; background: #f6f8fa; }

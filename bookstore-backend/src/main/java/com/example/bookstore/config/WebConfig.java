@@ -37,6 +37,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/admin/**",
                         "/api/statistics/**",
                         "/api/recommend/**",
+                        "/api/reviews/**",
                         "/api/books/**"
                 )
                 .excludePathPatterns(

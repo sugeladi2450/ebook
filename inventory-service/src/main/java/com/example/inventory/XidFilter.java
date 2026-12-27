@@ -14,7 +14,9 @@ public class XidFilter extends OncePerRequestFilter {
  @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain) throws ServletException,IOException {
   if(!token.equals(req.getHeader("X-Internal-Token"))) {res.sendError(403);return;}
   String xid=req.getHeader(RootContext.KEY_XID);
-  if(req.getMethod().equals("POST") && (xid==null || xid.isBlank())) {res.sendError(400,"Missing XID");return;}
+  boolean read = req.getMethod().equals("GET") ||
+      (req.getMethod().equals("POST") && req.getRequestURI().equals("/internal/inventory/batch"));
+  if(!read && (xid==null || xid.isBlank())) {res.sendError(400,"Missing XID");return;}
   try {if(xid!=null) RootContext.bind(xid);chain.doFilter(req,res);}
   finally {if(xid!=null) RootContext.unbind();}
  }

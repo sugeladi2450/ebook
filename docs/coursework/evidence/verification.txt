@@ -1,9 +1,0 @@
-PASS Kafka POST /api/orders 202 + SseEmitter SUCCEEDED + stock -2 + order +1
-PASS terminal SSE replay after completion
-PASS duplicate Kafka delivery creates no second order or deduction
-PASS RuntimeException after inventory RPC and order INSERT automatically rolls back both databases
-PASS status/SSE authorization: 401 without JWT, 403 for another user
-PASS Redis cache: 25 concurrent misses -> 1 database load; 15 missing IDs -> 1 load and null cache
-PASS Spring Cloud Gateway global token bucket 5 req/s produces HTTP 429 under 30-way load
-PASS MySQL 100000 rows + composite index range scan + ICP + covering index
-ALL CHECKS PASSED

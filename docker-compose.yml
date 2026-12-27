@@ -1,0 +1,42 @@
+name: ebook12
+services:
+  mysql:
+    image: public.ecr.aws/docker/library/mysql:8.0
+    environment:
+      MYSQL_DATABASE: ebook_inventory
+      MYSQL_ROOT_PASSWORD: ${COURSE_DB_PASSWORD:-coursework123}
+    volumes:
+      - stock:/var/lib/mysql
+      - ./deploy/coursework/stock12.sql:/docker-entrypoint-initdb.d/stock.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD ebook_inventory -e 'SELECT book_id FROM inventory LIMIT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  redis:
+    image: public.ecr.aws/docker/library/redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  inventory:
+    build: ./inventory-service
+    ports: ["127.0.0.1:18081:8081"]
+    environment:
+      INVENTORY_DB_URL: jdbc:mysql://mysql:3306/ebook_inventory?allowPublicKeyRetrieval=true&useSSL=false
+      COURSE_DB_PASSWORD: ${COURSE_DB_PASSWORD:-coursework123}
+      SPRING_DATA_REDIS_HOST: redis
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-coursework-internal-secret}
+      SEATA_ENABLED: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --header='X-Internal-Token: '$$INTERNAL_TOKEN http://127.0.0.1:8081/internal/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  stock:

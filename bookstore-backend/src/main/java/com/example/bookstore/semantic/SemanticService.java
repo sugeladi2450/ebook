@@ -17,6 +17,8 @@ public class SemanticService {
     private final RestClient client;
     private final TextEmbeddingService model;
     private final BookRepository books;
+    private volatile boolean initialized;
+    boolean enabled() { return initialized; }
 
     public SemanticService(@Value("${milvus.url:http://127.0.0.1:19530}") String url,
                            TextEmbeddingService model, BookRepository books) {
@@ -64,29 +66,44 @@ public class SemanticService {
                      "indexParams",List.of(index)));
             }
             post("collections/load",Map.of());
-            // 仅初始化演示书目，主键与书城详情页一致。价格全程使用分。
-            var rows = books.findAll(org.springframework.data.domain.PageRequest.of(0, 50,
-                org.springframework.data.domain.Sort.by("id"))).stream().map(b -> {
-                String category = Objects.toString(b.getTag(),"其他").split("/",2)[0].trim();
-                String intro = Objects.toString(b.getIntro(),Objects.toString(b.getDescription(),""));
-                return Map.of("book_id",b.getId(),"title",b.getTitle(),"category",category,
-                    "price",b.getPrice(),"intro",intro,"embedding",
-                    vector(String.join(" ",b.getTitle(),b.getAuthor(),b.getTag(),intro)));
-            }).toList();
-            if (!rows.isEmpty()) {
-                post("entities/upsert",Map.of("data",rows));
-                // Upsert 已确认后，落盘和建索引交给 Milvus，避免同步 Flush 阻塞启动。
-                // 强一致读取核对本批主键，不能用旧数据的总行数代替。
-                var ids = rows.stream().map(row -> row.get("book_id")).toList();
-                var stored = post("entities/query", Map.of("filter", "book_id in " + ids,
-                    "outputFields", List.of("book_id"), "consistencyLevel", "Strong"));
-                if (stored.size() != ids.size())
-                    throw new IllegalStateException("Incomplete Milvus catalog");
-            }
+            // Rebuild after collection loss and on first deployment. Changes after that
+            // are delivered by the durable change queue, including deletes.
+            int page = 0;
+            org.springframework.data.domain.Page<com.example.bookstore.entity.Book> batch;
+            do {
+                batch = books.findAll(org.springframework.data.domain.PageRequest.of(
+                        page++, 50, org.springframework.data.domain.Sort.by("id")));
+                if (batch.isEmpty()) break;
+                var ids = batch.stream().map(b -> b.getId()).toList();
+                var indexed = new HashSet<Long>();
+                post("entities/query",Map.of("filter","book_id in " + ids,
+                        "consistencyLevel","Strong","outputFields",List.of("book_id")))
+                        .forEach(row -> indexed.add(row.get("book_id").asLong()));
+                upsert(batch.stream().filter(b -> !indexed.contains(b.getId())).toList());
+            } while (batch.hasNext());
+            initialized = true;
         };
     }
 
+    void upsert(List<com.example.bookstore.entity.Book> batch) {
+        var rows = batch.stream().map(b -> {
+            String category = Objects.toString(b.getTag(), "图书").split("/", 2)[0].trim();
+            String intro = Objects.toString(b.getIntro(), Objects.toString(b.getDescription(), ""));
+            String text = String.join(" ", b.getTitle(), b.getAuthor(), b.getTag(), intro);
+            return Map.of("book_id", b.getId(), "title", b.getTitle(), "category", category,
+                    "price", Objects.requireNonNullElse(b.getPrice(), 0), "intro", intro,
+                    "embedding", vector(text));
+        }).toList();
+        if (!rows.isEmpty()) post("entities/upsert", Map.of("data", rows));
+    }
+
+    void remove(List<Long> ids) {
+        if (!ids.isEmpty()) post("entities/delete", Map.of("filter", "book_id in " + ids));
+    }
+
     JsonNode search(String q, String category, Integer cents, int k) {
+        if (!enabled()) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Semantic index is not ready");
         var filters = new ArrayList<String>();
         if (!category.isBlank()) filters.add("category == \"" + category + "\"");
         if (cents != null) filters.add("price <= " + cents);

@@ -32,10 +32,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public List<BookResponse> getAllBooks() {
-        return bookRepository.findAllByOrderByIdAsc()
-                .stream()
-                .map(BookResponse::from)
-                .toList();
+        return BookResponse.catalog(bookRepository.findAllByOrderByIdAsc(), inventoryClient);
     }
 
     @Override
@@ -60,9 +57,7 @@ public class BookServiceImpl implements BookService {
             result = bookRepository.findAll(pageable);
         }
 
-        List<BookResponse> items = result.getContent().stream()
-                .map(BookResponse::from)
-                .toList();
+        List<BookResponse> items = BookResponse.catalog(result.getContent(), inventoryClient);
 
         return new PageResult<>(
                 items,
@@ -77,12 +72,11 @@ public class BookServiceImpl implements BookService {
     // 图书详情查询由 loader 定义回源过程，缓存启用时由 detailCache 决定何时调用。
     public BookResponse getBookById(Long id) {
         java.util.function.Supplier<BookResponse> loader=()->bookRepository.findById(id)
-                .map(book->{
-                    if(inventoryClient!=null) book.setStock(inventoryClient.stock(id));
-                    return BookResponse.from(book);
-                })
+                .map(BookResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Book",id));
-        return detailCache==null?loader.get():detailCache.get(id,loader);
+        var detail = detailCache == null ? loader.get() : detailCache.get(id, loader);
+        // Only cache catalog metadata. Always read current availability from inventory.
+        return inventoryClient == null ? detail : detail.withStock(inventoryClient.stock(id));
     }
 
     /**

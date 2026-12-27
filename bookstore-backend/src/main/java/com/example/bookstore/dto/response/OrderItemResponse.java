@@ -14,7 +14,7 @@ public record OrderItemResponse(
         int price = item.getPrice() == null ? 0 : item.getPrice();
         return new OrderItemResponse(
                 item.getId(),
-                BookResponse.from(item.getBook()).withTitle(item.getBookTitle()==null?item.getBook().getTitle():item.getBookTitle()),
+                BookResponse.from(item.getBook()).withStock(null).withTitle(item.getBookTitle()==null?item.getBook().getTitle():item.getBookTitle()),
                 number,
                 price,
                 (long) price * number

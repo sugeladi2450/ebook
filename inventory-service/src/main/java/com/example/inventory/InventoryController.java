@@ -31,6 +31,21 @@ public class InventoryController {
   else jdbc.update("UPDATE inventory SET stock=? WHERE book_id=?",request.stock(),request.bookId());
   return Map.of("success",true);
  }
+ // Read all quantities for a page in one parameterized query.
+ @PostMapping("/batch")
+ public Map<Long,Integer> batch(@RequestBody java.util.List<Long> ids) {
+  if(ids.isEmpty() || ids.size()>100 || ids.stream().anyMatch(id -> id==null || id<=0))
+   throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+  String params=String.join(",",java.util.Collections.nCopies(ids.size(),"?"));
+  var result=new java.util.HashMap<Long,Integer>();
+  jdbc.query("SELECT book_id,stock FROM inventory WHERE book_id IN ("+params+")",
+      rs -> { result.put(rs.getLong(1),rs.getInt(2)); }, ids.toArray());
+  return result;
+ }
+ @DeleteMapping("/{id}") @Transactional
+ public void remove(@PathVariable long id) {
+  jdbc.update("DELETE FROM inventory WHERE book_id=?",id);
+ }
  @GetMapping("/{id}") public Map<String,Object> get(@PathVariable long id) {
   return jdbc.queryForMap("SELECT book_id,stock FROM inventory WHERE book_id=?",id);
  }

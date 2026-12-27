@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {writeFileSync,mkdirSync,readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {verifyAssignment8Plan} from './lib/assignment8-plan.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const out=path.join(root,'docs','coursework','evidence');mkdirSync(out,{recursive:true});
+
 const base=process.env.COURSE_API_URL||'http://localhost:8088';
 const direct='http://localhost:8080';
 const report={runAt:new Date().toISOString(),api:base,checks:[],requests:[]};
@@ -88,6 +88,4 @@ try{
  }
  report.passed=true;
 }catch(error){report.passed=false;report.error=error.stack;process.exitCode=1;}
-writeFileSync(path.join(out,'verification.json'),JSON.stringify(report,null,2));
-writeFileSync(path.join(out,'verification.txt'),report.checks.join('\n')+'\n'+(report.error||'ALL CHECKS PASSED')+'\n');
 console.log(JSON.stringify({passed:report.passed,checks:report.checks,error:report.error},null,2));

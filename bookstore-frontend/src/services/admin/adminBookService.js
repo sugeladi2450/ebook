@@ -6,7 +6,8 @@ function normalizeBookPayload(values) {
     author: values.author?.trim(),
     cover: values.cover?.trim() || null,
     isbn: values.isbn?.trim() || null,
-    stock: Number(values.stock ?? 0),
+    stock: values.stock == null ? undefined : Number(values.stock),
+    description: values.description?.trim() || undefined,
     price: Number(values.price ?? 0),
     tag: values.tag?.trim() || null,
   };

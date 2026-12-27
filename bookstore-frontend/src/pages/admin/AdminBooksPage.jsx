@@ -71,6 +71,7 @@ export default function AdminBooksPage({ siteName }) {
       stock: 100,
       price: 0,
       tag: "",
+      description: "",
     });
     setModalOpen(true);
   }
@@ -85,6 +86,7 @@ export default function AdminBooksPage({ siteName }) {
       stock: book.stock ?? 0,
       price: book.price ?? 0,
       tag: book.tag ?? "",
+      description: book.intro ?? book.description ?? "",
     });
     setModalOpen(true);
   }
@@ -106,6 +108,11 @@ export default function AdminBooksPage({ siteName }) {
     setSubmitting(true);
     try {
       if (editingBook) {
+        // A catalog edit must not overwrite units sold while the editor was open.
+        if (values.stock === editingBook.stock) delete values.stock;
+        if (values.description === (editingBook.intro ?? editingBook.description ?? "")) {
+          delete values.description;
+        }
         await updateAdminBook(editingBook.id, values);
         message.success("图书信息已更新");
       } else {
@@ -330,6 +337,9 @@ export default function AdminBooksPage({ siteName }) {
             rules={[{ max: 64, message: "分类不能超过 64 个字符" }]}
           >
             <Input maxLength={64} placeholder="例如 文学 / 计算机" />
+          </Form.Item>
+          <Form.Item name="description" label="图书简介">
+            <Input.TextArea rows={3} maxLength={2000} placeholder="用于详情展示和语义搜书" />
           </Form.Item>
         </Form>
       </Modal>

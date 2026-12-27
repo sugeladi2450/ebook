@@ -1,6 +1,17 @@
-param([ValidateSet('orders','inventory','gateway')][string]$Service)
+param([ValidateSet('orders','inventory','gateway','frontend')][string]$Service)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
+if($Service -eq 'frontend'){
+ Set-Location (Join-Path $root 'bookstore-frontend')
+ if(!(Test-Path 'node_modules/vite/bin/vite.js')){
+  & npm.cmd ci
+  if($LASTEXITCODE){throw 'npm ci failed'}
+ }
+ $env:VITE_API_BASE_URL='http://localhost:8088'
+ $env:CI='true'
+ & node node_modules/vite/bin/vite.js --port 5173 --strictPort
+ exit $LASTEXITCODE
+}
 $java=(Get-Command java).Source
 $version=(Get-Item $java).VersionInfo.ProductVersion
 $major=[int]($version.Split('.')[0])

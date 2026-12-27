@@ -6,7 +6,7 @@ function Stop-OwnedTree([int]$processId){
  foreach($child in $children){Stop-OwnedTree $child.ProcessId}
  Stop-Process -Id $processId -ErrorAction SilentlyContinue
 }
-foreach($name in 'inventory','orders','gateway'){
+foreach($name in 'frontend','gateway','orders','inventory'){
  $file=Join-Path $runtime "$name.pid"
  if(Test-Path $file){
   $processId=[int](Get-Content $file)
@@ -15,4 +15,9 @@ foreach($name in 'inventory','orders','gateway'){
   Remove-Item -LiteralPath $file
  }
 }
-if($StopInfrastructure){& docker compose -f (Join-Path $root 'deploy/coursework/compose.yml') stop}
+if($StopInfrastructure){
+ foreach($cfg in 'compose-assignment11.yml','compose-assignment9-10.yml','compose.yml'){
+  & docker compose -f (Join-Path $root "deploy/coursework/$cfg") stop
+  if($LASTEXITCODE){throw "Could not stop $cfg"}
+ }
+}

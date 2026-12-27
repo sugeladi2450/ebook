@@ -87,6 +87,7 @@ public class JwtAuthenticationInterceptor implements HandlerInterceptor {
             return true;
         }
         // 公开图书浏览是GET请求，管理端书单除外
+        if ("GET".equals(method) && path.startsWith("/api/reviews/")) return true;
         if ("GET".equals(method) && path.startsWith("/api/books") && !path.startsWith("/api/books/admin")) {
             return true;
         }

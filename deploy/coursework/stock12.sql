@@ -1,0 +1,2 @@
+CREATE TABLE inventory (book_id BIGINT PRIMARY KEY, stock INT NOT NULL);
+INSERT INTO inventory VALUES (1,100),(2,80);

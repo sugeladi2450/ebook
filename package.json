@@ -5,19 +5,18 @@
   "description": "Unified scripts for the ebook bookstore frontend and backend.",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "verify": "node scripts/verify-integration.mjs",
     "frontend:dev": "npm --prefix bookstore-frontend run dev",
     "frontend:build": "npm --prefix bookstore-frontend run build",
     "frontend:preview": "npm --prefix bookstore-frontend run preview",
     "frontend:install": "npm --prefix bookstore-frontend install",
-    "backend:dev": "cd bookstore-backend && .\\mvnw.cmd spring-boot:run",
+    "backend:dev": "pwsh -NoProfile -File scripts/start-coursework.ps1",
     "backend:build": "cd bookstore-backend && .\\mvnw.cmd -q -DskipTests compile",
-    "backend:test": "cd bookstore-backend && .\\mvnw.cmd test",
+    "backend:test": "cd bookstore-backend && .\\mvnw.cmd -s ../deploy/coursework/maven-settings.xml test",
     "build": "npm run backend:build && npm run frontend:build",
     "coursework:start": "pwsh -NoProfile -File scripts/start-coursework.ps1",
     "coursework:stop": "pwsh -NoProfile -File scripts/stop-coursework.ps1",
     "coursework:verify": "node scripts/verify-coursework.mjs",
-    "coursework:evidence": "node scripts/build-coursework-evidence.mjs",
-    "coursework:preview": "node scripts/serve-coursework-evidence.mjs",
     "coursework:check-links": "node scripts/check-coursework-links.mjs",
     "coursework:test-index-plan": "node --test scripts/tests/assignment8-plan.test.mjs"
   }

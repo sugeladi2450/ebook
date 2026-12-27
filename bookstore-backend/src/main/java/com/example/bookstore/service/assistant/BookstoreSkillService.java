@@ -20,6 +20,8 @@ public class BookstoreSkillService {
     /** 专门用来演示超时的ISBN */
     private static final String TIMEOUT_DEMO_ISBN = "00000";
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
     private final BookRepository bookRepository;
     private final ObjectMapper objectMapper;
     private final long competitorTimeoutMs;
@@ -58,7 +60,7 @@ public class BookstoreSkillService {
         }
 
         Book value = book.get();
-        int stock = value.getStock() == null ? 0 : value.getStock();
+        int stock = inventoryClient != null ? inventoryClient.stock(value.getId()) : value.getStock() == null ? 0 : value.getStock();
         return objectMapper.createObjectNode()
                 .put("success", true)
                 .put("found", true)

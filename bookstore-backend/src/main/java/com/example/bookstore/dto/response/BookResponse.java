@@ -19,6 +19,18 @@ public record BookResponse(
         Integer sales,
         Integer stock
 ) {
+    public BookResponse withStock(Integer quantity) {
+        return new BookResponse(id,title,author,translator,isbn,tag,publishLine,listDesc,intro,intro2,
+                description,price,cover,sales,quantity);
+    }
+
+    public static java.util.List<BookResponse> catalog(java.util.List<Book> books,
+            com.example.bookstore.inventory.client.InventoryClient client) {
+        if (client == null) return books.stream().map(BookResponse::from).toList();
+        var quantities = client.stocks(books.stream().map(Book::getId).toList());
+        return books.stream().map(b -> from(b).withStock(quantities.get(b.getId()))).toList();
+    }
+
     public BookResponse withTitle(String snapshotTitle) {
         return new BookResponse(id,snapshotTitle,author,translator,isbn,tag,publishLine,listDesc,intro,intro2,description,price,cover,sales,stock);
     }

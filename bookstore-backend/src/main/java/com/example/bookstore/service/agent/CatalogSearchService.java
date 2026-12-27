@@ -18,6 +18,8 @@ import java.util.List;
 @Service
 public class CatalogSearchService {
     // 数据库访问仓库：Spring 注入，负责真正去数据库里查书
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.example.bookstore.inventory.client.InventoryClient inventoryClient;
     private final BookRepository bookRepository;
 
     public CatalogSearchService(BookRepository bookRepository) {
@@ -44,9 +46,11 @@ public class CatalogSearchService {
                 .findByTitleContainingOrAuthorContainingOrTagContainingOrderByIdAsc(
                         safeQuery, safeQuery, safeQuery);
         // 只取前 limit 本，转成给大模型看的精简结构（避免把整张实体表都塞给模型）
+        var stocks = inventoryClient == null ? null : inventoryClient.stocks(
+                matched.stream().limit(limit).map(Book::getId).toList());
         List<CatalogBook> matches = matched.stream()
                 .limit(limit)
-                .map(book -> toCatalogBook(book, 1.0))
+                .map(book -> toCatalogBook(book, 1.0, stocks == null ? book.getStock() : stocks.get(book.getId())))
                 .toList();
         // 返回：查询词 + 命中条数 + 图书列表
         return new CatalogSearchResult(safeQuery, matches.size(), matches);
@@ -55,7 +59,7 @@ public class CatalogSearchService {
     /**
      * 把数据库实体 Book 转成精简的 CatalogBook（只暴露大模型需要的字段）
      */
-    private CatalogBook toCatalogBook(Book book, double relevanceScore) {
+    private CatalogBook toCatalogBook(Book book, double relevanceScore, Integer quantity) {
         return new CatalogBook(
                 book.getId(),          // 数据库主键，用于后续定位这本书
                 book.getTitle(),       // 书名
@@ -63,7 +67,7 @@ public class CatalogSearchService {
                 book.getIsbn(),        // ISBN 号
                 book.getTag(),         // 分类标签
                 book.getPrice(),       // 价格（单位：分，模型需要自行转换）
-                book.getStock(),       // 库存数量
+                quantity,       // 库存数量
                 // 简介可能有多个字段来源，取第一个非空的，保证推荐理由有内容可写
                 firstPresent(book.getListDesc(), book.getDescription(), book.getIntro()),
                 relevanceScore         // 相关度分数（当前固定 1.0，仅占位）

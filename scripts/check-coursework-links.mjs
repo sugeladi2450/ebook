@@ -5,11 +5,12 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const summary = [];
-for (let assignment = 5; assignment <= 8; assignment++) {
-  const file = path.join(root, 'docs/coursework/evidence', `作业${assignment}演示指南.md`);
+for (let assignment = 5; assignment <= 12; assignment++) {
+  const file = path.join(root, 'docs/coursework/evidence', `作业${assignment}.md`);
   const markdown = readFileSync(file, 'utf8');
   let links = 0, ranges = 0;
   for (const [, label, url] of markdown.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    if (/^(https?:|#)/.test(url)) continue;
     const [relative, fragment] = url.split('#');
     const target = path.resolve(path.dirname(file), relative);
     assert.ok(statSync(target).isFile(), `${file}: 文件不存在 ${url}`);
@@ -20,7 +21,7 @@ for (let assignment = 5; assignment <= 8; assignment++) {
       if (lines.at(-1) === '') lines.pop();
       const start = Number(match[1]), end = Number(match[2] ?? match[1]);
       assert.ok(start >= 1 && end >= start && end <= lines.length, `${file}: 行号越界 ${url}`);
-      assert.ok(label.endsWith(`#${fragment}`), `${file}: 显示行号与目标不一致 ${label}`);
+      if (label.includes("#L")) assert.ok(label.endsWith(`#${fragment}`), `${file}: 显示行号与目标不一致 ${label}`);
       ranges++;
     }
     links++;

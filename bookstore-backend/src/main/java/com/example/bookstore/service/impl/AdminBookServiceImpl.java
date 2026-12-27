@@ -36,7 +36,7 @@ public class AdminBookServiceImpl implements AdminBookService {
         List<Book> books = StringUtils.hasText(keyword)
                 ? bookRepository.findAllByTitleContainingOrderByIdAsc(keyword.trim())
                 : bookRepository.findAllByOrderByIdAsc();
-        return books.stream().map(BookResponse::from).toList();
+        return BookResponse.catalog(books, inventoryClient);
     }
 
     @Override
@@ -58,7 +58,10 @@ public class AdminBookServiceImpl implements AdminBookService {
                 .orElseThrow(() -> new ResourceNotFoundException("Book", bookId));
         applyRequest(book, request);
         Book saved=bookRepository.saveAndFlush(book);
-        if(inventoryClient!=null && request.stock()!=null) inventoryClient.setStock(saved.getId(),saved.getStock());
+        if (inventoryClient != null) {
+            if (request.stock() == null) return BookResponse.from(saved).withStock(inventoryClient.stock(bookId));
+            inventoryClient.setStock(saved.getId(), saved.getStock());
+        }
         return BookResponse.from(saved);
     }
 
@@ -71,6 +74,7 @@ public class AdminBookServiceImpl implements AdminBookService {
         try {
             bookRepository.delete(book);
             bookRepository.flush();
+            if (inventoryClient != null) inventoryClient.remove(bookId);
         } catch (DataIntegrityViolationException exception) {
             throw new ForbiddenOperationException("图书已被购物车或订单引用，暂不能删除");
         }
@@ -108,6 +112,8 @@ public class AdminBookServiceImpl implements AdminBookService {
         }
         if (request.price() != null) {
             book.setPrice(request.price());
+        } else if (book.getId() == null) {
+            book.setPrice(0);
         }
         if (StringUtils.hasText(request.tag())) {
             book.setTag(request.tag().trim());
@@ -117,6 +123,7 @@ public class AdminBookServiceImpl implements AdminBookService {
         }
         if (StringUtils.hasText(request.description())) {
             book.setDescription(request.description().trim());
+            book.setIntro(request.description().trim());
         }
 
         // 新建图书的简介默认值

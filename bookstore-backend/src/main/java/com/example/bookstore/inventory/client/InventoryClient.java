@@ -14,13 +14,36 @@ public class InventoryClient {
     private final String token;
     public InventoryClient(@Value("${coursework.inventory-url}") String url,
                            @Value("${coursework.internal-token}") String token) {
-        this.client = RestClient.builder().baseUrl(url).build(); this.token = token;
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(5000);
+        this.client = RestClient.builder().requestFactory(factory).baseUrl(url).build();
+        this.token = token;
+    }
+    public void remove(Long bookId) {
+        client.delete().uri("/internal/inventory/"+bookId).header("X-Internal-Token",token)
+            .header(RootContext.KEY_XID,RootContext.getXID()).retrieve().toBodilessEntity();
     }
     public void setStock(Long bookId,int stock) {
         client.post().uri("/internal/inventory/stock").header("X-Internal-Token",token)
             .header(RootContext.KEY_XID,RootContext.getXID())
             .body(Map.of("bookId",bookId,"stock",stock)).retrieve().toBodilessEntity();
     }
+    public Map<Long,Integer> stocks(java.util.List<Long> ids) {
+        var result = new java.util.HashMap<Long,Integer>();
+        var unique = ids.stream().distinct().toList();
+        for (int i=0; i<unique.size(); i+=100) {
+            var batch = unique.subList(i, Math.min(i+100, unique.size()));
+            var rows = client.post().uri("/internal/inventory/batch")
+                    .header("X-Internal-Token", token).body(batch).retrieve()
+                    .body(new org.springframework.core.ParameterizedTypeReference<Map<Long,Integer>>() {});
+            if (rows == null || !rows.keySet().containsAll(batch))
+                throw new IllegalStateException("Missing inventory rows");
+            result.putAll(rows);
+        }
+        return result;
+    }
+
     public int stock(Long bookId) {
         var row=client.get().uri("/internal/inventory/"+bookId).header("X-Internal-Token",token).retrieve().body(Map.class);
         return ((Number)row.get("stock")).intValue();
