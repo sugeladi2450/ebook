@@ -1,6 +1,8 @@
+import SemanticSearch from "../../components/books/SemanticSearch";
 import { useLoaderData } from "react-router-dom";
 import BannerCarousel from "../../components/books/BannerCarousel";
 import BookCard from "../../components/books/BookCard";
+import FriendRecommendations from "../../components/books/FriendRecommendations";
 import BookSearchForm from "../../components/books/BookSearchForm";
 import useBookSearch from "../../hooks/useBookSearch";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -36,7 +38,11 @@ export default function BookListPage({ banners, pageData, siteName }) {
           onSubmit={search.handleSubmit}
         />
 
+        <SemanticSearch />
+
         <BannerCarousel banners={banners} />
+
+        <FriendRecommendations />
 
         <div className="site-divider books__divider" role="separator" aria-hidden="true"></div>
 

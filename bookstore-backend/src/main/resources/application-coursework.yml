@@ -60,5 +60,3 @@ coursework:
   internal-token: ${INTERNAL_TOKEN:coursework-internal-secret}
   failure-demo-enabled: true
   processing-delay-ms: 800
-embedding:
-  model-dir: ./disabled-for-coursework

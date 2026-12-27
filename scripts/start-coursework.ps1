@@ -6,6 +6,29 @@ New-Item -ItemType Directory -Force $runtime | Out-Null
 if(-not $SkipInfrastructure){
  & docker compose -f (Join-Path $root 'deploy/coursework/compose.yml') up -d --wait --wait-timeout 180
  if($LASTEXITCODE -ne 0){throw 'Infrastructure startup failed'}
+ $graph=Join-Path $root 'deploy/coursework/compose-assignment9-10.yml'
+ & docker compose -f $graph up -d --wait neo4j
+ if($LASTEXITCODE){throw 'Neo4j startup failed'}
+ $pass=$env:NEO4J_PASSWORD ?? 'coursework-graph-local'
+ & docker compose -f $graph exec -T neo4j cypher-shell -u neo4j -p $pass -f /coursework/01-init-recommendations.cypher
+ if($LASTEXITCODE){throw 'Graph initialization failed'}
+
+ # Apply to existing volumes too. Never reset an existing stock balance.
+ Get-Content (Join-Path $root 'deploy/coursework/books11.sql') -Raw -Encoding utf8 |
+   docker compose -f (Join-Path $root 'deploy/coursework/compose.yml') exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4'
+ if($LASTEXITCODE){throw 'Catalog migration failed. Check book IDs 10-12 for conflicts.'}
+
+ & docker compose -f (Join-Path $root 'deploy/coursework/compose-assignment11.yml') up -d
+ if($LASTEXITCODE){throw 'Milvus startup failed'}
+ $milvusReady=$false
+ foreach($attempt in 1..60){
+  try {
+   $response=Invoke-RestMethod http://localhost:19530/v2/vectordb/collections/list -Method Post -ContentType application/json -Body '{}' -TimeoutSec 3
+   if($response.code -eq 0){$milvusReady=$true;break}
+  } catch {}
+  Start-Sleep 2
+ }
+ if(!$milvusReady){throw 'Milvus not ready'}
 }
 $runner=(Get-Process -Id $PID).Path
 $cmd=Join-Path $env:SystemRoot 'System32\cmd.exe'
@@ -30,4 +53,4 @@ foreach($name in 'inventory','orders','gateway'){
  }
  if(-not $ready){throw "$name startup timeout; inspect $log"}
 }
-Write-Host 'API gateway: http://localhost:8088; frontend: set VITE_API_BASE_URL=http://localhost:8088 then npm run frontend:dev'
+Write-Host 'Bookstore API: http://localhost:8080 (recommendations and semantic search). Gateway: http://localhost:8088'

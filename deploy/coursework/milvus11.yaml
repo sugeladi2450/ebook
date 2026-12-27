@@ -1,0 +1,4 @@
+# 小样本也建立索引。
+indexCoord:
+  segment:
+    minSegmentNumRowsToEnableIndex: 1

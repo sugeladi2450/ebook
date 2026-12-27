@@ -1,0 +1,12 @@
+.semantic { padding: 22px; margin: 20px 0; border-radius: 18px; background: #edf6f4; color: #163e40; }
+.semantic h2 { font-size: 20px; margin: 0 0 14px; }
+.semantic form { display: flex; flex-wrap: wrap; gap: 10px; }
+.semantic :is(input,select,button) { border: 1px solid #b9d2cd; padding: 11px; border-radius: 9px; background: white; max-width: 100%; }
+.semantic input[name=q] { flex: 1 1 280px; min-width: 0; }
+.semantic button { background: #12645e; color: white; cursor: pointer; padding-inline: 24px; }
+.semantic-hits { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); gap: 12px; }
+.semantic-hits a { background: white; margin-top: 16px; padding: 16px; border-radius: 12px; color: inherit; display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
+.semantic-hits a:hover { outline: 2px solid #12645e; }
+.semantic-hits span { font-size: 14px; color: #485960; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.semantic-hits small { color: #12645e; }
+.semantic-hits b { margin-top: auto; }

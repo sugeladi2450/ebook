@@ -1,0 +1,23 @@
+name: ebook11
+services:
+  milvus:
+    image: milvusdb/milvus:v2.5.10
+    command: ["milvus", "run", "standalone"]
+    security_opt: ["seccomp:unconfined"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /etc/milvus/embed.yaml
+      COMMON_STORAGETYPE: local
+    volumes:
+      - vectors:/var/lib/milvus
+      - ./milvus11.yaml:/milvus/configs/user.yaml:ro
+      - ./embed11.yaml:/etc/milvus/embed.yaml:ro
+    ports: ["127.0.0.1:19530:19530"]
+  attu:
+    image: zilliz/attu:v2.5.6
+    environment:
+      MILVUS_URL: milvus:19530
+    ports: ["127.0.0.1:8011:3000"]
+volumes:
+  vectors:

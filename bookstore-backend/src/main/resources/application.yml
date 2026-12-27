@@ -2,6 +2,12 @@ server:
   port: ${SERVER_PORT:8080}
 
 spring:
+  neo4j:
+    uri: ${NEO4J_URI:bolt://127.0.0.1:7687}
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD:coursework-graph-local}
+    connection-timeout: 3s
   # Java 21 虚拟线程配置
   # 开启后，所有Web请求都用虚拟线程处理，而不是传统的平台线程池
   # 优势：I/O阻塞时不占用系统线程，高并发下吞吐量更高
